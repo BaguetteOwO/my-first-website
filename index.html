@@ -64,7 +64,7 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isInte
 // Gentle cinematic auto-scroll. Any user interaction pauses it, then it resumes after inactivity.
 let autoScrollActive=false, autoScrollPaused=false, autoScrollFrame=0, resumeTimer=null, lastFrame=0;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function autoScrollStep(now){if(!autoScrollActive||autoScrollPaused||reducedMotion)return; if(!lastFrame)lastFrame=now;const dt=Math.min(now-lastFrame,40);lastFrame=now;window.scrollBy(0,dt*.022);if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-3){autoScrollActive=false;return}autoScrollFrame=requestAnimationFrame(autoScrollStep)}
+function autoScrollStep(now){if(!autoScrollActive||autoScrollPaused||reducedMotion)return; if(!lastFrame)lastFrame=now;const dt=Math.min(now-lastFrame,40);lastFrame=now;window.scrollBy(0,dt*.045);if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-3){autoScrollActive=false;return}autoScrollFrame=requestAnimationFrame(autoScrollStep)}
 function pauseAutoScroll(){if(!autoScrollActive||reducedMotion)return;autoScrollPaused=true;cancelAnimationFrame(autoScrollFrame);clearTimeout(resumeTimer);resumeTimer=setTimeout(()=>{autoScrollPaused=false;lastFrame=0;autoScrollFrame=requestAnimationFrame(autoScrollStep)},12000)}
 ['wheel','touchstart','pointerdown','keydown'].forEach(evt=>window.addEventListener(evt,pauseAutoScroll,{passive:true}));
 function beginAutoScroll(){if(reducedMotion||autoScrollActive)return;autoScrollActive=true;setTimeout(()=>{if(!autoScrollPaused){lastFrame=0;autoScrollFrame=requestAnimationFrame(autoScrollStep)}},4500)}
