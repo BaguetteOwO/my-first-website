@@ -2,7 +2,8 @@
  * Google Apps Script endpoint for the Abdulrahman & Omnia wedding RSVP.
  * Attach this script to the private response spreadsheet, set SPREADSHEET_ID
  * in Script Properties, then deploy as a Web App (execute as you; access: anyone).
- * Keep the spreadsheet itself private. Requests are proxied through the Vercel API.
+ * Keep the spreadsheet itself private. Requests are proxied through the Cloudflare Pages Function (functions/api/rsvp.js),
+ * which validates them first; this script trusts only that proxy.
  */
 function doPost(e) {
   try {
