@@ -207,9 +207,17 @@ body.is-locked { overflow: hidden; height: 100svh; }
 .count-card h3 { margin: 0; font: 400 clamp(30px, 5.4vw, 40px)/1.3 var(--f-display); color: var(--gold-300); }
 .count-card .when { margin: 0; font: 400 19px/1.6 var(--f-body); color: var(--cream-dim); }
 .timer { display: grid; grid-template-columns: repeat(4, 1fr); direction: ltr; margin-top: 24px; }
-.unit { position: relative; padding: 2px 0; }
-.unit + .unit::before { content: ""; position: absolute; top: 12%; bottom: 12%; left: 0; width: 1px; background: linear-gradient(transparent, rgba(230, 204, 139, .38), transparent); }
-.num { display: block; font: 500 clamp(36px, 8vw, 62px)/1 var(--f-num); font-variant-numeric: lining-nums tabular-nums; color: var(--gold-100); }
+.num {
+  display: flex; justify-content: center; gap: 3px;
+  font: 500 clamp(32px, 7.2vw, 54px)/1 var(--f-num); font-variant-numeric: lining-nums tabular-nums; color: var(--gold-100);
+}
+.wheel {                    /* one drum, seen through its window: lit in the middle, dark where it curves away */
+  position: relative; overflow: hidden; width: .74em; height: 1.36em; border-radius: 4px;
+  background: linear-gradient(#0b0305, #43192a 50%, #0b0305); box-shadow: inset 0 0 0 1px rgba(230, 204, 139, .3);
+}
+.wheel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(11, 3, 5, .85), rgba(11, 3, 5, 0) 34%, rgba(11, 3, 5, 0) 66%, rgba(11, 3, 5, .85)); }
+.digit { position: absolute; inset: 0; display: grid; place-items: center; }
+.digit.old { transform: translateY(-100%); }
 .lbl { display: block; margin-top: 10px; font: 400 16px/1 var(--f-body); color: var(--gold-400); }
 .timer.done { grid-template-columns: 1fr; font: 400 clamp(26px, 5vw, 34px)/1.5 var(--f-display); color: var(--gold-300); }
 .pulse { position: absolute; right: 0; bottom: 0; width: 100%; height: 2px; background: linear-gradient(90deg, rgba(230, 204, 139, 0), var(--gold-300)); transform-origin: 100% 50%; transform: scaleX(0); }
