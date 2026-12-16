@@ -1,7 +1,16 @@
-/* Without JavaScript: show the card and every chapter; nothing is locked or hidden. */
-.is-closed .chapter { display: flex; }
-.env-back, .env-front, .flap, .seal, .env-hit, .hint, .glow, #dust { display: none; }
+/* Without JavaScript: an ordinary page that scrolls, with the card on top and every scene below it on plain paper. */
+html, body { height: auto; overflow: auto; background: #fff8ea; }
+.house, .script, .scene, .gate { position: static; overflow: visible; }
+.house { background: none; }
+.set, .curtain, .frame, #petals, .lamps, .toast, .house-dark, .env-back, .env-front, .flap, .seal, .env-hit, .hint, .glow, .next, .scroll-cue { display: none !important; }
+.scene { display: flex !important; padding: 48px 20px; }
+.gate { padding: 24px 16px; }
+.bismillah { position: static; color: var(--gold-ink); text-shadow: none; margin-bottom: 16px; }
 .stage { width: var(--poster-w); aspect-ratio: auto; }
 .poster-slot { position: relative; left: auto; top: auto; transform: none; visibility: visible; }
-[data-reveal] { opacity: 1; transform: none; }
-[data-write] { clip-path: none; }
+.duo { position: static; grid-template-columns: 1fr 1fr; }
+.bride { grid-column: auto; }
+.count-card::after { display: none; }        /* no ropes: there is no ceiling to hang from */
+.rsvp .heading { color: var(--wine); }
+.rsvp .eyebrow, .rsvp .lead { color: var(--ink-soft); }
+.slip { height: auto; overflow: visible; }

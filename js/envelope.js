@@ -11,7 +11,7 @@ const CARD_AT = 460;         // the card starts moving while the flap is still f
 const RISE = 700;
 const FORWARD = 920;
 
-export function setupEnvelope(els, { reduced, dust, onStart, onOpened }) {
+export function setupEnvelope(els, { reduced, petals, onStart, onOpened }) {
   const { gate, stage, flap, seal, slot, tilt, glow, openBtn } = els;
   const pieces = [...stage.querySelectorAll('.env-back, .env-front'), flap];
   let closed = true;
@@ -45,7 +45,7 @@ export function setupEnvelope(els, { reduced, dust, onStart, onOpened }) {
   // The halves jump apart, then drop.
   function breakSeal() {
     const r = seal.getBoundingClientRect();
-    dust.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 40, speed: 190, size: 9, life: 1.1, gravity: 240 });
+    petals.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 30, speed: 210, life: 1.1, gravity: 260 });
     seal.classList.add('broken');
     const [left, right] = seal.querySelectorAll('.half');
     const fall = (el, side) => el.animate([
@@ -101,7 +101,7 @@ export function setupEnvelope(els, { reduced, dust, onStart, onOpened }) {
     dropEnvelope();
     glow.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FORWARD, fill: 'forwards' });
     await wait(FORWARD * 0.45);
-    dust.burst(innerWidth / 2, innerHeight / 2, { count: 60, speed: 130, size: 8, life: 1.5, gravity: 40, ring: slot.offsetWidth / 2 });
+    petals.burst(innerWidth / 2, innerHeight / 2, { count: 60, speed: 190, life: 2, gravity: 90, ring: slot.offsetWidth / 2 });
     await card.finished;
     slot.style.transform = FINAL;
     card.cancel();

@@ -1,0 +1,36 @@
+// Decides which scene is on. It knows nothing about pictures: `change(from, to)` does the visible work.
+// One scene change at a time. A request made during a change is remembered (only the latest) and played afterwards.
+
+export function createDirector(count, { change, onStart = () => {}, onChange = () => {} }) {
+  let at = 0;
+  let going = null;            // the scene we are on the way to, or null when nothing is moving
+  let wanted = null;
+
+  async function goTo(n) {
+    if (!Number.isInteger(n) || n < 0 || n >= count) return;
+    if (going !== null) { wanted = n; return; }
+    if (n === at) return;
+    going = n;
+    onStart(n);
+    try {
+      await change(at, n);
+    } finally {
+      at = n;
+      going = null;
+    }
+    onChange(n);
+    const then = wanted;
+    wanted = null;
+    if (then !== null) await goTo(then);
+  }
+
+  // During a change, "next" means the one after the scene we are on the way to.
+  const base = () => going ?? at;
+  return {
+    goTo,
+    next: () => goTo(base() + 1),
+    back: () => goTo(base() - 1),
+    get at() { return at; },
+    get moving() { return going !== null; },
+  };
+}

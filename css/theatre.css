@@ -1,0 +1,225 @@
+/* ==========================================================================
+   Abdulrahman & Omnia: wedding invitation, v3 "The paper theatre"
+   This file: tokens, the theatre that never moves (frame, curtain, controls),
+   shared type and buttons, and the envelope. Arabic first (RTL).
+
+   Rules of the house:
+    1. the page never scrolls; a scene that is too tall scrolls inside .scroller;
+    2. exactly one scene exists at rest, all others are [hidden];
+    3. `transform` on scenery belongs to the CSS, `translate` / `scale` / `rotate` to the cues (js/scenes.js).
+   Layers: set 1, script 3, curtain 5, gate 6, frame 7, petals 8, controls 9.
+   ========================================================================== */
+
+:root {
+  --wine: #6b1d2b;
+  --wine-deep: #2d0a13;
+  --ink: #3d2418;
+  --ink-soft: #6a4a38;
+  --rose: #b95462;
+  --gold: #b98a3e;
+  --gold-ink: #7a5419;          /* gold dark enough to read on paper */
+  --gold-light: #f3dca0;
+  --cream: #fff3dc;
+
+  --f-display: 'Aref Ruqaa', 'Amiri', serif;
+  --f-body: 'Amiri', 'Traditional Arabic', serif;
+  --f-num: 'Cormorant Garamond', 'Amiri', serif;
+  --t-title: clamp(32px, min(8.6vw, calc(5.4 * var(--vh))), 54px);
+  --t-sub: clamp(26px, min(7vw, calc(4.2 * var(--vh))), 38px);
+  --t-lead: clamp(18px, min(4.8vw, calc(2.8 * var(--vh))), 23px);
+  --t-body: clamp(17px, min(4.6vw, calc(2.5 * var(--vh))), 20px);
+
+  --vh: 1vh;                    /* 1% of the height; see @supports below */
+
+  /* the frame */
+  --pillar: 14px;
+  --wing: 20px;                 /* how much of the open curtain stays in view */
+  --drape: clamp(64px, calc(10 * var(--vh)), 92px);
+  --lip: 58px;
+  --side: calc(var(--pillar) + var(--wing));
+  --ease: cubic-bezier(.2, .7, .1, 1);
+}
+@media (min-width: 760px) and (min-height: 500px) {
+  :root { --pillar: 34px; --wing: clamp(34px, 5.5vw, 96px); --drape: clamp(84px, calc(15 * var(--vh)), 150px); --lip: clamp(62px, calc(9 * var(--vh)), 84px); }
+}
+@media (max-height: 499px) {
+  :root { --drape: 46px; --lip: 50px; }
+}
+
+@supports (height: 1dvh) { :root { --vh: 1dvh; } }        /* on a phone vh also counts the part under the browser's bars */
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--wine-deep); }
+html { -webkit-text-size-adjust: 100%; }
+body { color: var(--ink); font: 400 var(--t-body)/1.8 var(--f-body); -webkit-font-smoothing: antialiased; }
+img { display: block; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.vh { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; box-shadow: 0 0 0 3px var(--wine-deep); }
+[tabindex="-1"]:focus { outline: none; box-shadow: none; }
+
+.house { position: fixed; inset: 0; overflow: hidden; background: var(--wine-deep); -webkit-tap-highlight-color: transparent; }
+
+/* ---- The set: worlds made of planes, planes hold the pieces ------------------------ */
+.set { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+.world { position: absolute; inset: 0; z-index: 1; }
+.world.is-over { z-index: 2; }                 /* it comes on in front of the scene that is leaving */
+.world.is-under { z-index: 0; }                /* it is already standing behind it */
+.plane { position: absolute; inset: 0; pointer-events: none; }
+:where(.plane img) { position: absolute; height: auto; user-select: none; }      /* :where = the weakest rule, so each piece can set its own size */
+
+/* ---- The frame ----------------------------------------------------------------------- */
+.frame { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.frame i { position: absolute; display: block; }
+.frame .shade { inset: 0; background: linear-gradient(rgba(20, 3, 8, .55), rgba(20, 3, 8, 0) calc(var(--drape) * 1.7)), linear-gradient(0deg, rgba(20, 3, 8, .3), rgba(20, 3, 8, 0) calc(var(--lip) * 1.6)); }
+.frame .pillar { top: 0; bottom: 0; width: var(--pillar); background: url(../art/moulding.webp) 0 0 / 100% auto repeat-y; box-shadow: 0 0 16px rgba(20, 3, 8, .65); }
+.frame .pillar.left { left: 0; }
+.frame .pillar.right { right: 0; transform: scaleX(-1); }
+.frame .drape { top: -2px; left: 0; right: 0; height: var(--drape); background: url(../art/drape.webp) 50% 0 / calc(var(--drape) * 1.453) 100% round; }
+.frame .crest { position: absolute; top: calc(var(--drape) * .08); left: 50%; width: calc(var(--drape) * .56); height: calc(var(--drape) * .56); margin-left: calc(var(--drape) * -.28); filter: drop-shadow(0 4px 5px rgba(20, 3, 8, .6)); }
+.frame .lip { left: 0; right: 0; bottom: 0; height: var(--lip); background: url(../art/lip.webp) 50% 0 / calc(var(--lip) * 2.118) 100% round; box-shadow: 0 -10px 22px rgba(20, 3, 8, .5); }
+
+/* ---- The curtain (js/curtain.js narrows each half towards its own side) ------------------ */
+.curtain { position: absolute; inset: 0 0 calc(var(--lip) - 4px); z-index: 5; pointer-events: none; }
+.curtain .half { position: absolute; top: 0; bottom: 0; width: calc(50% + 1px); background: url(../art/curtain.webp) 0 0 / auto 100% repeat-x; will-change: transform; }
+.curtain .left { left: 0; transform-origin: 0 0; }
+.curtain .right { right: 0; transform-origin: 100% 0; background-position: 100% 0; }
+
+/* ---- Controls, all on the stage edge -------------------------------------------------------- */
+#petals { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 8; pointer-events: none; }
+.lamps, .music-toggle, .auto-toggle { display: none; }
+.lamps.show, .music-toggle.show, .auto-toggle.show { display: flex; }
+.lamps { position: absolute; z-index: 9; bottom: 0; left: calc(var(--pillar) + 52px); right: calc(var(--pillar) + 52px); height: var(--lip); justify-content: center; }
+.lamps button { position: relative; flex: 0 1 54px; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.lamps button::before {                         /* the light the lamp throws up onto the stage */
+  content: ""; position: absolute; left: 50%; bottom: 46%; width: 76px; height: 76px; margin-left: -38px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 224, 150, .95), rgba(255, 196, 100, .35) 45%, rgba(255, 180, 80, 0)); opacity: 0; transform: scale(.5); transition: opacity .5s, transform .5s var(--ease);
+}
+.lamps button::after { content: ""; position: absolute; inset: 14% 6% 20%; background: url(../art/lamp.webp) 50% 50% / contain no-repeat; filter: brightness(.74); transition: filter .4s; }
+.lamps button[aria-current="true"]::before { opacity: 1; transform: none; }
+.lamps button[aria-current="true"]::after { filter: none; }
+.music-toggle, .auto-toggle {
+  position: absolute; z-index: 9; bottom: calc((var(--lip) - 44px) / 2); height: 44px; min-width: 44px; align-items: center; justify-content: center; gap: 8px; padding: 0;
+  border: 1px solid var(--gold-light); border-radius: 999px; background: var(--wine-deep); color: var(--gold-light); font: 700 16px/1 var(--f-body); cursor: pointer; transition: transform .18s;
+}
+.music-toggle { left: calc(var(--pillar) + 4px); }
+.auto-toggle { right: calc(var(--pillar) + 4px); }
+.auto-toggle svg { width: 16px; height: 16px; }
+.auto-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* icon only on a phone, still read aloud */
+.at-form .auto-toggle { display: none; }        /* the show waits here */
+.music-toggle:active, .auto-toggle:active, .next:active { transform: scale(.94); }
+.eq { display: flex; align-items: flex-end; gap: 3px; height: 16px; }
+.eq i { width: 3px; height: 100%; background: currentColor; border-radius: 1px; transform-origin: 50% 100%; animation: eq 1s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -.45s; }
+.eq i:nth-child(3) { animation-delay: -.75s; }
+@keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.music-toggle[aria-pressed="false"] .eq i { animation-play-state: paused; transform: scaleY(.3); }
+.next {
+  position: absolute; z-index: 9; left: 50%; bottom: calc(var(--lip) + 10px); width: 46px; height: 46px; margin-left: -23px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--gold); border-radius: 50%; background: var(--cream); color: var(--wine); box-shadow: 0 8px 18px -6px rgba(20, 3, 8, .7); cursor: pointer; transition: transform .18s;
+}
+.next svg { width: 24px; height: 24px; }
+@media (max-height: 700px) { .next { left: auto; right: calc(var(--side) + 2px); bottom: calc(var(--lip) + 4px); width: 40px; height: 40px; margin: 0; } }     /* in the corner, clear of the buttons */
+.at-form .next { display: none; }               /* the form needs the room; a swipe, a key or a lamp still leaves */
+.toast {
+  position: absolute; left: 50%; bottom: calc(var(--lip) + 70px); z-index: 10; transform: translate(-50%, 14px); padding: 10px 24px; border-radius: 999px; background: var(--wine); color: var(--cream);
+  font: 700 18px/1.5 var(--f-body); white-space: nowrap; opacity: 0; transition: opacity .4s, transform .4s var(--ease); pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 760px) and (min-height: 500px) {
+  .lamps { left: 220px; right: 220px; }
+  .auto-toggle { padding: 0 18px; }
+  .auto-toggle span { position: static; width: auto; height: auto; clip-path: none; }
+  .music-toggle { left: calc(var(--pillar) + 16px); }
+  .auto-toggle { right: calc(var(--pillar) + 16px); }
+}
+
+/* ---- Type and buttons ------------------------------------------------------------------------- */
+.eyebrow { margin: 0 0 2px; font: italic 500 clamp(19px, calc(2.6 * var(--vh)), 23px)/1.2 var(--f-num); color: var(--gold-ink); direction: ltr; }
+.heading { margin: 0 0 6px; font: 400 var(--t-title)/1.3 var(--f-display); color: var(--wine); text-wrap: balance; }
+.heading.small { font-size: var(--t-sub); }
+.lead { margin: 0 auto; max-width: 32ch; font: 400 var(--t-lead)/1.7 var(--f-body); color: var(--ink-soft); text-wrap: balance; }
+.name { margin: 0; font: 400 clamp(38px, 10.6vw, 60px)/1.3 var(--f-display); color: var(--wine); }
+.heart { display: block; width: 26px; height: 24px; color: var(--rose); }
+.inline-heart { display: inline-block; width: .72em; height: .66em; color: var(--rose); vertical-align: -.02em; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 22px; border: 1px solid var(--gold); border-radius: 999px;
+  background: #fffaf0; color: var(--wine); font: 700 17px/1 var(--f-body); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color .25s, color .25s, border-color .25s, transform .18s var(--ease);
+}
+.btn svg { width: 19px; height: 19px; flex: none; }
+.btn:active { transform: scale(.97); }
+.btn.solid { background: var(--wine); border-color: var(--wine); color: var(--cream); box-shadow: inset 0 0 0 3px var(--wine), inset 0 0 0 4px rgba(243, 220, 160, .5); }
+.btn[disabled] { opacity: .7; cursor: progress; }
+.paper :focus-visible, .slip :focus-visible { outline-color: var(--wine); box-shadow: none; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+@media (hover: hover) {
+  .btn:hover { background: var(--wine); border-color: var(--wine); color: var(--cream); }
+  .btn.solid:hover { background: #812b3b; }
+  .lamps button:hover::after { filter: none; }
+}
+
+/* ---- Overture: the envelope in front of the closed curtain --------------------------------------- */
+.gate {
+  position: absolute; inset: 0 0 var(--lip); z-index: 6; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: calc(var(--drape) * .9);
+}
+.house-dark { position: absolute; inset: 0; background: radial-gradient(min(78vw, 560px) calc(46 * var(--vh)) at 50% 54%, rgba(255, 214, 150, .34), rgba(20, 3, 8, 0) 62%, rgba(20, 3, 8, .5) 100%), radial-gradient(90% 62% at 50% 54%, rgba(20, 3, 8, 0) 40%, rgba(20, 3, 8, .62)); }
+.bismillah { position: absolute; top: calc(var(--drape) + 12px); left: 0; right: 0; margin: 0; text-align: center; font: 400 clamp(21px, min(5.4vw, calc(3.4 * var(--vh))), 30px)/1.5 var(--f-display); color: var(--gold-light); text-shadow: 0 2px 6px rgba(20, 3, 8, .9); transition: opacity .3s; }
+.gate.is-opening .bismillah, .gate.is-open .bismillah { opacity: 0; }       /* the card needs the whole height */
+.stage { --poster-w: min(74vw, calc(42 * var(--vh)), 400px); position: relative; z-index: 2; width: min(78vw, 440px, calc(62 * var(--vh))); aspect-ratio: 400 / 280; }
+.stage.idle { animation: float 6s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-8px) rotate(-.5deg); } }
+.stage > .layer, .stage > .flap { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.env-back { z-index: 1; border-radius: 5px; box-shadow: 0 3px 6px rgba(20, 3, 8, .5), 0 34px 54px -10px rgba(20, 3, 8, .9); }
+.poster-slot { position: absolute; left: 50%; top: 50%; z-index: 2; width: var(--poster-w); transform: translate(-50%, -50%) scale(.5); visibility: hidden; }
+.poster-slot.ready { visibility: visible; }     /* after envelope.js has tucked it inside */
+.is-opening .stage > * { will-change: transform; }
+.env-front { z-index: 3; }
+.flap { z-index: 4; transform-origin: 50% 0; }
+.flap .face { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.flap .flap-in { opacity: 0; }                  /* swapped in while the flap is edge-on */
+.glow { position: absolute; z-index: 0; left: 50%; top: 50%; width: 240%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255, 222, 160, .62), rgba(255, 210, 140, 0)); opacity: 0; pointer-events: none; }
+.poster-tilt { position: relative; }
+.poster { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 3px; user-select: none; -webkit-user-drag: none; box-shadow: 0 0 0 1px rgba(185, 138, 62, .6), 0 0 0 7px #fffaf0, 0 0 0 8px rgba(185, 138, 62, .6), 0 30px 60px -8px rgba(20, 3, 8, .9); }
+.poster-slot:not(.out) .poster { box-shadow: 0 0 0 1px rgba(185, 138, 62, .6); }     /* nothing leaks out of the closed envelope */
+.sheen { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .is-open .sheen { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .sheen::after { content: ""; position: absolute; inset: 0; transform: translate(var(--sx, 0), var(--sy, 0)); background: radial-gradient(45% 32% at 50% 40%, rgba(255, 252, 240, .3), rgba(255, 252, 240, 0) 75%); }
+}
+.seal { position: absolute; z-index: 5; left: 50%; top: 59%; width: 20%; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+.seal::before { content: ""; position: absolute; inset: 8% -6% -14% -6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(30, 5, 10, .6), rgba(30, 5, 10, 0)); }
+.seal .half { position: absolute; inset: 0; }
+.seal .half svg { display: block; width: 100%; height: 100%; }
+.seal .left { clip-path: polygon(0 0, 54% 0, 47% 16%, 55% 33%, 46% 52%, 54% 70%, 48% 100%, 0 100%); }
+.seal .right { clip-path: polygon(54% 0, 100% 0, 100% 100%, 48% 100%, 54% 70%, 46% 52%, 55% 33%, 47% 16%); }
+.seal .ring { position: absolute; inset: -16%; border-radius: 50%; border: 1px solid rgba(243, 220, 160, .9); animation: ping 2.8s ease-out infinite; }
+.seal.broken::before, .seal.broken .ring { display: none; }
+@keyframes ping { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+.env-hit { position: absolute; z-index: 9; inset: -5%; border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
+.gate.is-open .env-hit, .gate.is-opening .env-hit { display: none; }
+.hint { position: relative; z-index: 2; margin: clamp(20px, calc(5 * var(--vh)), 44px) 0 0; font: 400 20px/1.6 var(--f-body); color: var(--cream); text-shadow: 0 2px 6px rgba(20, 3, 8, .9); transition: opacity .25s; }
+.gate.is-opening .hint, .gate.is-open .hint { opacity: 0; }
+.scroll-cue {
+  position: absolute; top: 100%; margin-top: 16px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; display: flex; flex-direction: column; align-items: center; padding: 4px 16px; border: 0; background: none;
+  color: var(--cream); font: 400 19px/1.3 var(--f-body); text-shadow: 0 2px 6px rgba(20, 3, 8, .9); opacity: 0; pointer-events: none; cursor: pointer; transition: opacity .5s;
+}
+.scroll-cue svg { width: 22px; height: 22px; animation: nudge 1.8s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(5px); } }
+.gate.is-open .scroll-cue { opacity: 1; pointer-events: auto; }
+
+@media (max-height: 499px) {
+  .stage { width: calc(50 * var(--vh)); --poster-w: calc(40 * var(--vh)); }
+  .bismillah { top: calc(var(--drape) + 2px); font-size: 18px; }
+  .gate { padding-top: calc(var(--drape) + 26px); }
+  .hint { margin-top: 10px; font-size: 17px; line-height: 1.4; }
+  .scroll-cue { margin-top: 6px; font-size: 16px; }
+  .scroll-cue svg { display: none; }
+}
+
+/* 404.html */
+.missing { display: grid; place-content: center; min-height: calc(100 * var(--vh)); padding: 24px; text-align: center; background: url(../art/paper.webp); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

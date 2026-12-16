@@ -17,6 +17,8 @@ const THANKS = {
   henna: 'مستنيينكم تحتفلوا معانا',
   none: 'هنفتقد وجودكم',
 };
+const NIGHTS = [['henna', 'ليلة الحنة · 16 يناير'], ['wedding', 'ليلة الزفاف · 20 يناير']];
+const GUESTS = 'عدد الأفراد';
 const MIN_GUESTS = 1, MAX_GUESTS = 10;
 
 export function setupRsvp(root, { onSwap, onSuccess }) {
@@ -106,6 +108,18 @@ export function setupRsvp(root, { onSwap, onSuccess }) {
     return THANKS[key];
   }
 
+  // The ticket repeats what the guest has just sent: their name, the nights they come, and how many they are.
+  function printTicket(data) {
+    root.querySelector('#passName').textContent = data.name;
+    root.querySelector('#passNights').replaceChildren(...NIGHTS.filter(([key]) => data[key] === 'yes').map(([key, label]) => {
+      const row = document.createElement('li');
+      const count = document.createElement('b');
+      count.textContent = `${GUESTS} ${data[`${key}Guests`]}`;
+      row.append(label, count);
+      return row;
+    }));
+  }
+
   async function send(data) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 25000);
@@ -137,6 +151,7 @@ export function setupRsvp(root, { onSwap, onSuccess }) {
     setStatus('');
     try {
       await send(data);
+      printTicket(data);
       thanksText.textContent = thanksFor(data) + ' ';
       thanksText.insertAdjacentHTML('beforeend', '<svg class="inline-heart" aria-hidden="true"><use href="#i-heart"/></svg>');
       form.hidden = true;

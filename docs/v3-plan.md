@@ -1,7 +1,24 @@
 # v3: The Paper Theatre. Production plan
 
-Status: plan only. No v3 code exists yet. v1 (live) and v2 stay as they are.
-v3 will live on its own branch (`v3`) and its own address (`https://v3.abdulrahman-omnia.pages.dev`).
+Status: built. v1 (live) and v2 stay as they are.
+v3 lives on its own branch (`v3`) and its own address (`https://v3.abdulrahman-omnia.pages.dev`).
+
+## 0. What was built differently from this plan
+
+The rest of this file is the plan as it was written. Where the two disagree, this list and the code are right.
+
+| Plan | Built | Why |
+|---|---|---|
+| Flat three-tone SVG props (section 7) | a lit paper shadow box: layered cut sheets with grain, a pale cut edge and soft shadows, drawn by `scripts/art/` into `art/*.webp` | the flat props had no art direction and were rejected |
+| Real 3D with `perspective` (3.3, 8.2) | one scale per plane, worked out from its depth (`camera` in `js/scenes.js`) | same parallax, pictures stay sharp, no flattening traps |
+| Pictures 600 KB in total (9) | about 1.9 MB, fetched one scene ahead of the guest | the new drawings weigh more |
+| Own JavaScript 45 KB (9) | 56 KB before compression | the cue sheet and the theatre controls are larger than guessed |
+| Scene change at most 1400 ms (9) | up to about 1.6 s in full view; the camera settles for 2.6 s without holding anything up | calmer |
+| The shared title stays between scenes 3 and 4 | it is on both cards | each night is complete by itself |
+| Clock heading on the sky | on a hanging cream sign | it could not be read over the moon |
+| A heart between the two names in scene 1 | the two children stand between the names; the heart is in the finale | |
+| Both names under the figure on a phone | above it, each on the side where that child sits | the flower bank needs the floor |
+| `.light`, `.apron` layers | the spotlight belongs to the garden, the envelope is the first scene (`#gate`) | fewer layers |
 
 ---
 
