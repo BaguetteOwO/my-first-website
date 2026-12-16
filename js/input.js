@@ -2,25 +2,37 @@
 
 const SWIPE = 48;              // px a finger must travel
 const WHEEL = 40;              // px of wheel movement that count as a decision
-const QUIET = 250;             // ms of silence that end one wheel gesture: a trackpad keeps sending after the fingers lift
+const QUIET = 200;             // ms of silence that end one wheel gesture: a trackpad keeps sending after the fingers lift
+const COOL = 450;              // ms after a decision in which nothing more is decided
+const NOTCH = 100;             // px: one click of a mouse wheel, always the same size
 
-// One decision per wheel gesture. `feed` returns 1, -1 or 0.
+// One decision per push. `feed` returns 1, -1 or 0.
+// After a push a trackpad goes on sending smaller and smaller steps by itself. So once a decision has been made, only a
+// clear rise (the fingers pushed again) or the steady clicks of a mouse wheel count as a new push.
 export function createWheelGate() {
-  let last = -Infinity;
+  let last = -Infinity, decided = -Infinity;
   let sum = 0;
   let spent = false;
+  let low = Infinity, previous = 0;      // the smallest step since the decision, and the latest one
+  const spend = (now) => { last = decided = now; spent = true; low = Infinity; };
+  function pushedAgain(size, now) {
+    const again = now - decided >= COOL && (size > low * 1.3 + 8 || (size >= NOTCH && size === previous));
+    low = Math.min(low, size);
+    previous = size;
+    return again;
+  }
   return {
     feed(delta, now) {
-      if (now - last > QUIET) { sum = 0; spent = false; }
+      if (now - last > QUIET || (spent && pushedAgain(Math.abs(delta), now))) { sum = 0; spent = false; }
       last = now;
       if (spent) return 0;
       sum += delta;
       if (Math.abs(sum) < WHEEL) return 0;
-      spent = true;
-      return Math.sign(sum);
+      spend(now);
+      return Math.sign(delta);
     },
-    // This gesture scrolled a panel: it must not also change the scene when the panel reaches its end.
-    spend(now) { last = now; spent = true; },
+    // This push scrolled a panel: it must not also change the scene when the panel reaches its end.
+    spend,
   };
 }
 

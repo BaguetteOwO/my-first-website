@@ -7,13 +7,14 @@ import { createShowtime } from '../js/showtime.js';
 
 const tick = () => new Promise((r) => setImmediate(r));
 function rig(count = 4) {
-  const changes = [], arrivals = [];
+  const changes = [], arrivals = [], rushes = [];
   let finish = null;
   const director = createDirector(count, {
     change: (a, b) => new Promise((resolve) => { changes.push([a, b]); finish = resolve; }),
+    hurry: (on) => rushes.push(on),
     onChange: (n) => arrivals.push(n),
   });
-  return { director, changes, arrivals, finish: async () => { finish(); await tick(); } };
+  return { director, changes, arrivals, rushes, finish: async () => { finish(); await tick(); } };
 }
 
 test('one scene change at a time, and only the latest request is remembered', async () => {
@@ -28,6 +29,17 @@ test('one scene change at a time, and only the latest request is remembered', as
   assert.deepEqual(arrivals, [1, 2]);
   assert.equal(director.at, 2);
   assert.equal(director.moving, false);
+});
+
+test('a change nobody wants any more is hurried, and the next one starts at normal speed', async () => {
+  const { director, rushes, finish } = rig();
+  director.goTo(1);
+  director.goTo(1);                                             // the same scene again: no reason to hurry
+  assert.deepEqual(rushes, []);
+  director.goTo(3);
+  assert.deepEqual(rushes, [true]);
+  await finish();
+  assert.deepEqual(rushes, [true, false]);
 });
 
 test('"next" during a change means the scene after the one that is coming', async () => {
@@ -53,6 +65,21 @@ test('one wheel gesture changes one scene, however long the trackpad keeps sendi
   const results = [10, 20, 30, 120, 90, 40, 10, 5].map((delta, i) => gate.feed(delta, i * 16));
   assert.deepEqual(results.filter(Boolean), [1]);
   assert.equal(gate.feed(-100, 1000), -1);                      // a new gesture after a pause
+});
+
+const decide = (gate, steps, from = 0) => steps.filter((delta, i) => gate.feed(delta, from + i * 16)).length;
+const glide = (size, n) => Array.from({ length: n }, (_, i) => size * 0.97 ** i);       // what a trackpad sends after the push
+
+test('a long trackpad glide is still one scene, and a second push during it is a second scene', () => {
+  const gate = createWheelGate();
+  assert.equal(decide(gate, glide(90, 60)), 1);                 // almost a second of gliding
+  assert.equal(decide(gate, [30, 60, 90, ...glide(90, 60)], 960), 1);
+});
+
+test('turning a mouse wheel without stopping goes on, but not faster than one scene in 450 ms', () => {
+  const gate = createWheelGate();
+  const at = Array.from({ length: 15 }, (_, i) => i * 100).filter((now) => gate.feed(120, now));
+  assert.deepEqual(at, [0, 500, 1000]);
 });
 
 test('a gesture that scrolled a panel does not also change the scene', () => {

@@ -54,6 +54,7 @@ function announce(n) {
 
 const director = createDirector(scenes.length, {
   change: stage.change,
+  hurry: stage.hurry,
   onStart: announce,
   onChange(n) {
     const { words } = scenes[n];
@@ -72,7 +73,7 @@ setupEnvelope({
   reduced, petals,
   onStart() {
     music.play();
-    stage.prepare(1);                    // the garden loads while the card is being read
+    stage.prepareAll();                  // the scenery loads, scene by scene, while the card is being read
   },
   onOpened() {
     $('#lamps').classList.add('show');

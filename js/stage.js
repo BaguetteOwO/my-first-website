@@ -1,17 +1,16 @@
 // The stagehands: they show, play and hide scenes for the director. At rest exactly one scene exists on the page.
 
-const PICTURES_MS = 2500;      // pictures later than this must not hold up the show
-const CARD_HEAD_START = 350;   // the card is already flying when the curtain begins to open
+const PICTURES_MS = 500;       // pictures later than this must not hold up the show
+const CARD_HEAD_START = 120;   // the card is already flying when the curtain begins to open
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function createStage(scenes, { player, curtain, reduced }) {
   // Pictures are loading="lazy", so a hidden scene costs nothing. This fetches them and waits until they can be painted.
   // A picture marked data-only="finale" is fetched for that scene alone.
-  function ready({ world, id }) {
-    if (!world) return Promise.resolve();
-    const pictures = [...world.querySelectorAll('img')].filter((img) => (img.dataset.only ?? id) === id).map((img) => { img.loading = 'eager'; return img.decode().catch(() => {}); });
-    return Promise.race([Promise.all(pictures), wait(PICTURES_MS)]);
-  }
+  const pictures = ({ world, id }) => [...(world?.querySelectorAll('img') ?? [])]
+    .filter((img) => (img.dataset.only ?? id) === id)
+    .map((img) => { img.loading = 'eager'; return img.decode().catch(() => {}); });
+  const ready = (scene) => Promise.race([Promise.all(pictures(scene)), wait(PICTURES_MS)]);
 
   function show(scene) {
     const { world, words, under, id } = scene;
@@ -36,10 +35,11 @@ export function createStage(scenes, { player, curtain, reduced }) {
   async function change(a, b) {
     const old = scenes[a], next = scenes[b];
     if (a === 0) {                                              // the curtain is still closed
+      const leaving = player.play(old, old.exit({}));
       await ready(next);
       show(next);
       await Promise.all([
-        player.play(old, old.exit({})),
+        leaving,
         wait(reduced ? 0 : CARD_HEAD_START).then(() => Promise.all([curtain.open(), player.play(next, next.enter({ live: false }))])),
       ]);
       hide(old);
@@ -50,13 +50,18 @@ export function createStage(scenes, { player, curtain, reduced }) {
       show(next);
       await Promise.all([b === 0 ? null : curtain.open(), player.play(next, next.enter({ live: false }))]);
     } else {                                                    // in full view
-      await ready(next);
+      // The old scene answers at once, even if pictures are still on their way. Only a scene that is taken away from in
+      // front of the next one has to wait until there is something behind it.
+      const reveal = !!next.under;
+      if (reveal) await ready(next);
+      const leaving = player.play(old, old.exit({ reveal }));
+      if (!reveal) await ready(next);
       show(next);
-      await Promise.all([player.play(old, old.exit({ reveal: !!next.under })), player.play(next, next.enter({ live: true }))]);
+      await Promise.all([leaving, player.play(next, next.enter({ live: true }))]);
       hide(old);
     }
     settle(next);
-    if (scenes[b + 1]) ready(scenes[b + 1]);                    // fetch the following scene while this one is read
+    if (scenes[b + 1]) ready(scenes[b + 1]);                    // have the following scene ready to paint while this one is read
   }
 
   // With a mouse, the scenery leans a little towards the pointer: near pieces more than far ones.
@@ -79,5 +84,14 @@ export function createStage(scenes, { player, curtain, reduced }) {
     }, { passive: true });
   }
 
-  return { change, prepare: (n) => ready(scenes[n]) };
+  async function prepareAll() {
+    for (const scene of scenes) await Promise.all(pictures(scene));
+  }
+
+  function hurry(on) {
+    player.hurry(on);
+    curtain.hurry(on);
+  }
+
+  return { change, hurry, prepareAll };
 }

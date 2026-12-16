@@ -13,7 +13,8 @@ The rest of this file is the plan as it was written. Where the two disagree, thi
 | Real 3D with `perspective` (3.3, 8.2) | one scale per plane, worked out from its depth (`camera` in `js/scenes.js`) | same parallax, pictures stay sharp, no flattening traps |
 | Pictures 600 KB in total (9) | about 1.9 MB, fetched one scene ahead of the guest | the new drawings weigh more |
 | Own JavaScript 45 KB (9) | 56 KB before compression | the cue sheet and the theatre controls are larger than guessed |
-| Scene change at most 1400 ms (9) | up to about 1.6 s in full view; the camera settles for 2.6 s without holding anything up | calmer |
+| Scene change at most 1400 ms (9), cue times of section 5 | about 0.75 s in full view, 1.1 to 1.5 s with the curtain: the cue sheet is played at `PACE` 0.5, and a change is hurried when the guest already asks for the next | the planned times felt slow in the hand |
+| Seal: crest `ع ♥ أ` as text | the same three signs as drawn outlines, in one line, pressed into the wax | as text they sat unevenly and touched |
 | The shared title stays between scenes 3 and 4 | it is on both cards | each night is complete by itself |
 | Clock heading on the sky | on a hanging cream sign | it could not be read over the moon |
 | A heart between the two names in scene 1 | the two children stand between the names; the heart is in the finale | |

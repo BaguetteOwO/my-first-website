@@ -40,6 +40,7 @@
     <linearGradient id="g-foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b98a3e"/><stop offset=".5" stop-color="#f3dfa9"/><stop offset="1" stop-color="#b98a3e"/></linearGradient>
     <linearGradient id="g-inside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0f18" stop-opacity=".34"/><stop offset=".5" stop-color="#3a0f18" stop-opacity="0"/></linearGradient>
     <radialGradient id="g-wax" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#f6e2ad"/><stop offset=".5" stop-color="#cfa355"/><stop offset="1" stop-color="#8a6226"/></radialGradient>
+    <radialGradient id="g-press" cx=".62" cy=".68" r=".8"><stop offset="0" stop-color="#e3bd74"/><stop offset=".6" stop-color="#cfa052"/><stop offset="1" stop-color="#a97a33"/></radialGradient>
     <clipPath id="c-flap"><path d="M12 5H388L200 161Z"/></clipPath>
     <clipPath id="c-back"><rect x="8" y="6" width="384" height="266" rx="3"/></clipPath>
 
@@ -57,16 +58,14 @@
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z" fill="currentColor"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 14.5 12 7.5l7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-seal" viewBox="-40 -40 80 80">
+    <path id="s-mark" d="M8.35 -2.49Q7.33 -1.7 6.4 -0.43Q5.46 0.85 4.75 2.34Q4.04 3.84 3.74 5.32Q3.44 6.8 3.7 8.03Q4.02 9.54 4.97 10.44Q5.92 11.35 7.28 11.72Q8.63 12.09 10.21 11.97Q11.78 11.86 13.35 11.34Q14.91 10.81 16.28 9.94Q17.65 9.08 18.6 7.94Q18.67 7.87 18.53 7.89Q18.39 7.92 18.3 7.94Q17.09 8.26 15.68 8.52Q14.26 8.77 12.79 8.86Q11.32 8.94 9.91 8.74Q8.49 8.54 7.25 7.97Q6.01 7.41 5.06 6.34Q4.62 5.83 4.73 5.12Q4.83 4.42 5.32 3.61Q5.81 2.8 6.5 1.98Q7.2 1.17 7.94 0.44Q8.68 -0.29 9.3 -0.84Q9.93 -1.4 10.25 -1.68Q10.72 -2.09 11.3 -2.53Q11.88 -2.97 12.36 -3.43Q12.85 -3.88 13.01 -4.3L14.06 -6.98Q13.55 -6.47 12.9 -6.01Q12.25 -5.55 11.58 -5.26Q10.9 -4.97 10.32 -4.96Q9.74 -4.94 9.33 -5.34Q8.77 -5.8 8.47 -6.31Q8.17 -6.82 8.03 -7.68Q9.37 -7.54 10.46 -7.19L11.44 -10.21Q10.86 -10.34 10.32 -10.46Q9.79 -10.58 9.19 -10.6Q8.49 -10.62 7.95 -10.12Q7.4 -9.63 7.06 -8.79Q6.71 -7.96 6.63 -6.97Q6.55 -5.99 6.79 -5.01Q7.03 -4.04 7.66 -3.25Q7.98 -2.84 8.35 -2.49ZM-10.68 -11.3Q-10.68 -11.27 -10.68 -11.29Q-10.68 -11.3 -10.68 -11.3Q-10.88 -11.22 -11.06 -11.13Q-11.24 -11.05 -11.41 -10.9Q-11.7 -10.71 -12.19 -10.17Q-12.69 -9.63 -13.13 -8.98Q-13.56 -8.33 -13.66 -7.76Q-13.76 -7.2 -13.22 -6.89Q-13 -6.77 -12.69 -6.63Q-12.38 -6.49 -12.15 -6.35Q-12.01 -6.27 -12.12 -6.18Q-12.23 -6.1 -12.29 -6.04Q-12.91 -5.7 -13.59 -5.42Q-14.27 -5.13 -14.92 -4.82Q-14.16 -4.96 -13.42 -5.09Q-12.69 -5.22 -12.04 -5.67Q-11.24 -6.24 -10.93 -7Q-10.62 -7.76 -11.22 -8.13Q-11.53 -8.36 -11.97 -8.46Q-12.4 -8.56 -12.66 -8.84Q-12.35 -9.29 -11.89 -9.48Q-11.44 -9.66 -11.27 -10.03ZM-13.68 -0.72 -12.88 11.3 -10.79 7.96 -11.58 -4.06ZM-2.5 5.02C-4.04 3.48 -7.3 1.56 -7.3 -1.13C-7.3 -2.86 -6.05 -3.82 -4.9 -3.82C-3.75 -3.82 -2.88 -3.05 -2.5 -1.99C-2.12 -3.05 -1.25 -3.82 -0.1 -3.82C1.05 -3.82 2.3 -2.86 2.3 -1.13C2.3 1.56 -0.96 3.48 -2.5 5.02Z"/>
+    <symbol id="i-seal" viewBox="-40 -40 80 80">      <!-- the two initials, as outlines of the Aref Ruqaa letters, with the heart between them -->
       <path d="M34.9 0.0L35.3 2.3L34.9 4.6L33.6 6.7L32.0 8.6L30.8 10.4L30.1 12.5L29.9 14.7L29.4 17.0L28.2 18.9L26.3 20.2L24.1 21.1L22.0 22.0L20.3 23.1L18.8 24.6L17.5 26.1L16.0 27.6L14.3 29.0L12.6 30.4L10.9 32.0L9.0 33.7L7.0 35.1L4.7 35.7L2.3 35.2L0.0 33.9L-2.1 32.4L-4.1 31.5L-6.2 31.2L-8.4 31.3L-10.6 31.2L-12.6 30.5L-14.3 29.1L-15.9 27.5L-17.5 26.2L-19.2 25.1L-21.1 24.1L-22.9 22.9L-24.5 21.5L-26.0 20.0L-27.7 18.5L-29.7 17.1L-31.8 15.7L-33.4 13.8L-34.1 11.6L-33.6 9.0L-32.4 6.5L-31.3 4.1L-30.9 2.0L-31.1 0.0L-31.6 -2.1L-31.9 -4.2L-31.7 -6.3L-31.1 -8.3L-30.4 -10.3L-29.9 -12.4L-29.5 -14.5L-28.8 -16.6L-27.7 -18.5L-26.3 -20.2L-24.9 -21.8L-23.7 -23.7L-22.7 -25.9L-21.6 -28.1L-19.9 -29.8L-17.6 -30.6L-15.0 -30.4L-12.3 -29.7L-9.9 -29.2L-7.9 -29.4L-6.0 -30.1L-4.1 -31.1L-2.1 -31.8L-0.0 -32.1L2.1 -32.4L4.3 -32.6L6.6 -33.0L8.9 -33.1L11.1 -32.6L13.0 -31.4L14.8 -29.9L16.5 -28.6L18.5 -27.6L20.7 -27.0L23.0 -26.2L24.8 -24.8L25.8 -22.6L26.1 -20.0L26.1 -17.4L26.4 -15.2L27.3 -13.4L28.5 -11.8L29.8 -10.1L30.8 -8.3L31.8 -6.3L32.8 -4.3L33.9 -2.2Z" fill="url(#g-wax)"/>
-      <circle r="25" fill="none" stroke="#fff3cf" stroke-opacity=".7" stroke-width="1"/>
-      <circle r="22.5" fill="none" stroke="#7a5418" stroke-opacity=".6" stroke-width=".8"/>
-      <g font-family="'Aref Ruqaa',serif" font-size="19" text-anchor="middle">
-        <text x="-10.6" y="2.4" fill="#fff0c4" fill-opacity=".8">ع</text><text x="-11.4" y="1.4" fill="#6b1d2b">ع</text>
-        <text x="11.6" y="2.4" fill="#fff0c4" fill-opacity=".8">أ</text><text x="10.8" y="1.4" fill="#6b1d2b">أ</text>
-      </g>
-      <path d="M0 12.2c-4-3.4-6.4-5.6-6.4-8.2 0-1.8 1.4-3 3-3 1.3 0 2.5.8 3.4 2.1.9-1.3 2.1-2.1 3.4-2.1 1.6 0 3 1.2 3 3 0 2.600-2.400 4.800-6.400 8.200z" transform="translate(0 6) scale(.78)" fill="#6b1d2b"/>
-      <path d="M-17 -16c4-6 12-8 18-6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+      <circle r="25" fill="none" stroke="#fff3cf" stroke-opacity=".75" stroke-width=".9"/>
+      <circle r="24" fill="url(#g-press)" stroke="#7a5418" stroke-opacity=".7" stroke-width=".9"/>
+      <use href="#s-mark" transform="translate(.55 .7)" fill="#fff3cf" fill-opacity=".85"/>
+      <use href="#s-mark" fill="#64182a"/>
+      <path d="M-22.5 -16.4A27.8 27.8 0 0 1 -9.5 -26.1" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>
     </symbol>
   </defs>
 </svg>
