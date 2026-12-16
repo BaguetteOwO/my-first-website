@@ -1,5 +1,5 @@
 // Builds dist/ with the public files only (no tests, no Google Sheets source, no 2.4 MB original PNG).
-// css, js and fonts go into /v/<hash of their content>/, so a browser can never mix files from two releases.
+// css, js, fonts and art go into /v/<hash of their content>/, so a browser can never mix files from two releases.
 // Usage: SITE_ORIGIN=https://name.pages.dev node scripts/build.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +13,7 @@ if (!/^https:\/\/[a-z0-9.-]+$/i.test(origin)) {
   process.exit(1);
 }
 
-const VERSIONED = ['css', 'js', 'fonts'];
+const VERSIONED = ['css', 'js', 'fonts', 'art'];
 const ASSETS = ['song.mp3', 'invitation.jpg', 'invitation-640.jpg', 'invitation-share.jpg', 'favicon.svg'];
 const list = (dir) => fs.readdirSync(path.join(root, dir)).sort().map((name) => `${dir}/${name}`);
 const copy = (from, to = from) => fs.cpSync(path.join(root, from), path.join(dist, to));
@@ -29,13 +29,14 @@ ASSETS.forEach((name) => copy(`assets/${name}`));
 copy('_headers');
 
 const preloads = files.filter((f) => f.startsWith('js/') && f !== 'js/app.js').map((f) => `<link rel="modulepreload" href="${f}">\n`).join('');
-for (const page of ['index.html', '404.html']) {
+const pages = ['index.html', '404.html'];
+for (const page of pages) {
   let html = fs.readFileSync(path.join(root, page), 'utf8').replaceAll('https://REPLACE_ORIGIN', origin);
   if (page === 'index.html') html = html.replace('</head>', `${preloads}</head>`);
-  html = html.replace(/(href|src)="\/?((?:css|js|fonts)\/[^"]+)"/g, (_, attr, file) => {
+  html = html.replace(/(href|src)="\/?((?:css|js|fonts|art)\/[^"]+)"/g, (_, attr, file) => {
     if (!files.includes(file)) throw new Error(`${page} links to a missing file: ${file}`);
     return `${attr}="/${version}/${file}"`;
   });
   fs.writeFileSync(path.join(dist, page), html);
 }
-console.log(`dist/ ready: ${files.length + ASSETS.length + 3} files, ${version}`);
+console.log(`dist/ ready: ${files.length + ASSETS.length + pages.length + 1} files, ${version}`);

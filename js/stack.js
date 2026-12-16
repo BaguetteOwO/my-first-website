@@ -39,7 +39,7 @@ export function setupStack(slides, { reduced, onActive, onProgress }) {
     slides.forEach((_, i) => {
       if (tops[i] <= y + vh * 0.45) now = i;
       const covered = i + 1 < slides.length ? Math.min(1, Math.max(0, (y + vh - tops[i + 1]) / vh)) : 0;
-      shades[i].style.opacity = (covered * 0.6).toFixed(3);
+      shades[i].style.opacity = (covered * 0.45).toFixed(3);
     });
     if (now !== active) { active = now; onActive(now); }
     onProgress(maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0);

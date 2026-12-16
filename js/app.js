@@ -1,4 +1,4 @@
-import { createDust } from './dust.js';
+import { createPetals } from './petals.js';
 import { setupEnvelope } from './envelope.js';
 import { startCountdowns } from './countdown.js';
 import { setupRsvp } from './rsvp.js';
@@ -20,7 +20,7 @@ history.scrollRestoration = 'manual';
 scrollTo(0, 0);
 beyondGate.forEach((el) => { el.inert = true; });
 
-const dust = createDust($('#dust'), { reduced });
+const petals = createPetals($('#petals'), { reduced });
 const music = createMusic($('#music'), $('#musicToggle'));
 
 /* ---- Chapters ---------------------------------------------------------------------- */
@@ -40,7 +40,7 @@ const stack = setupStack(slides, {
   reduced,
   onActive(i) {
     dots.forEach((dot, j) => dot.setAttribute('aria-current', String(j === i)));
-    dust.motes(i === 0);
+    petals.fall('petals' in slides[i].dataset);
     document.body.classList.toggle('at-form', slides[i] === rsvp);
   },
   onProgress(p) { progressBar.style.transform = `scaleX(${p.toFixed(4)})`; },
@@ -59,7 +59,7 @@ setupEnvelope({
   gate, stage: $('#stage'), flap: $('#flap'), seal: $('#seal'), slot: $('#posterSlot'),
   tilt: $('#posterTilt'), glow: $('#glow'), openBtn: $('#openBtn'),
 }, {
-  reduced, dust,
+  reduced, petals,
   onStart: music.play,
   onOpened() {
     beyondGate.forEach((el) => { el.inert = false; });
@@ -77,15 +77,15 @@ setupRsvp(rsvp, {
   onSwap: () => stack.jumpTo(rsvp),
   onSuccess(el) {
     const r = el.getBoundingClientRect();
-    dust.burst(r.left + r.width / 2, r.top, { count: 70, speed: 210, size: 9, life: 1.5, gravity: 140 });
+    petals.burst(r.left + r.width / 2, r.top, { count: 70, speed: 260, life: 2.2, gravity: 170 });
     tour.resume();
   },
 });
 
-// A little gold dust where the guest taps. `click`, not `pointerdown`: that would also fire on every scrolling touch.
+// A few petals where the guest taps. `click`, not `pointerdown`: that would also fire on every scrolling touch.
 addEventListener('click', (e) => {
   if (!gate.classList.contains('is-open') || !e.detail || e.target.closest('input, textarea, label')) return;
-  dust.burst(e.clientX, e.clientY, { count: 9, speed: 90, size: 7, life: 0.8, gravity: 60 });
+  petals.burst(e.clientX, e.clientY, { count: 7, speed: 100, life: 1, gravity: 120 });
 });
 
 $('#topBtn').addEventListener('click', () => stack.scrollTo(0));
