@@ -57,6 +57,58 @@ body:after{content:"";position:fixed;inset:12px;border:1px solid #d5b77a20;point
 @media(max-width:650px){.rsvp-events{grid-template-columns:1fr}.rsvp-form{padding:20px 16px}}
 
 @media(max-width:650px){.section{padding:65px 18px;min-height:100svh}.count-grid,.event-grid{grid-template-columns:1fr}.count-card{padding:24px 12px}.envelope-wrap{height:220px}.parents{font-size:15px}.event-card{padding:28px 20px}.poster{width:min(80vw,310px)}}
+
+/* Richer, layered night-sky backdrop: warm depth without heavy effects */
+body{
+  background:
+    radial-gradient(ellipse at 16% 18%,#70473530 0,transparent 34%),
+    radial-gradient(ellipse at 84% 42%,#8b633020 0,transparent 38%),
+    radial-gradient(ellipse at 48% 92%,#572c3238 0,transparent 42%),
+    linear-gradient(145deg,#100c0b 0%,#211510 48%,#120d0d 100%);
+}
+body:before{
+  background:
+    radial-gradient(1px 1px at 8% 14%,#f2d9a8aa 99%,transparent),
+    radial-gradient(1px 1px at 22% 73%,#f2d9a866 99%,transparent),
+    radial-gradient(1px 1px at 37% 31%,#f2d9a888 99%,transparent),
+    radial-gradient(1px 1px at 54% 83%,#f2d9a866 99%,transparent),
+    radial-gradient(1px 1px at 69% 19%,#f2d9a899 99%,transparent),
+    radial-gradient(1px 1px at 82% 61%,#f2d9a877 99%,transparent),
+    radial-gradient(1px 1px at 94% 35%,#f2d9a888 99%,transparent),
+    radial-gradient(ellipse at 50% 0%,#9b694329,transparent 58%),
+    radial-gradient(ellipse at 0% 65%,#6f3d3520,transparent 42%),
+    radial-gradient(ellipse at 100% 88%,#c09a5b16,transparent 40%);
+  background-size:100% 100%;
+  opacity:.9;
+}
+.screen{
+  background:
+    radial-gradient(ellipse at 50% 18%,#b58a4b0b,transparent 38%),
+    linear-gradient(180deg,#100c0b00 0%,#24171312 48%,#100c0b00 100%);
+}
+.section{
+  background:
+    radial-gradient(ellipse at 8% 50%,#a8794b10,transparent 36%),
+    radial-gradient(ellipse at 92% 22%,#6d343b13,transparent 38%),
+    linear-gradient(180deg,#1a12100c,#0e0b0b55);
+}
+.section:nth-of-type(even){
+  background:
+    radial-gradient(ellipse at 85% 72%,#b18a5017,transparent 40%),
+    radial-gradient(ellipse at 12% 18%,#713b4119,transparent 42%),
+    linear-gradient(135deg,#281a151f,#100c0b88);
+}
+.closing{
+  background:
+    radial-gradient(ellipse at 50% 45%,#81563a66 0%,#482d2b 30%,transparent 68%),
+    radial-gradient(ellipse at 12% 90%,#b18a5020,transparent 42%),
+    linear-gradient(145deg,#1d1211,#100c0b 78%);
+}
+.opening{
+  background:
+    radial-gradient(ellipse at 50% 40%,#684735 0%,#34231d 36%,#1b1311 72%,#100c0b 100%);
+}
+
 </style></head>
 <body><div class="grain"></div><main class="screen">
 <section class="opening" id="opening"><div class="intro"><div class="eyebrow">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</div><div class="envelope-wrap" id="openInvite" role="button" tabindex="0" aria-label="افتح الدعوة"><div class="envelope"><div class="envelope-label">دعوة خاصة</div><div class="seal">♡</div></div></div><div class="hint" id="hint">المس الظرف لفتح الدعوة</div><img class="poster" src="/assets/invitation.png" alt="دعوة زفاف عبدالرحمن وأمنية بتاريخ 20 يناير 2027"><div class="scroll-note">↓ انزل لاكتشاف الحكاية ↓</div></div></section>
