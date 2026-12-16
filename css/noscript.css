@@ -1,7 +1,7 @@
 /* Without JavaScript: show the card and every chapter; nothing is locked or hidden. */
-body.is-locked { overflow: visible; height: auto; }
+.is-closed .chapter { display: flex; }
 .env-back, .env-front, .flap, .seal, .env-hit, .hint, .glow, #petals { display: none; }
 .stage { width: var(--poster-w); aspect-ratio: auto; }
 .poster-slot { position: relative; left: auto; top: auto; transform: none; visibility: visible; }
-[data-reveal], .cameo.left, .cameo.right, .photo-arch img { opacity: 1; transform: none; }
+[data-reveal], .cameo.left, .cameo.right { opacity: 1; transform: none; }
 [data-write] { clip-path: none; }

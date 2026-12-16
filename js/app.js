@@ -12,13 +12,10 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const gate = $('#gate');
 const rsvp = $('#rsvp');
 const chapters = [...document.querySelectorAll('.chapter')];
-const beyondGate = [...chapters, $('.foot')];
 
-// The invitation always begins at the closed envelope. Without this, a reload halfway down the page would restore that
-// position while scrolling is still locked.
+// While <body> is .is-closed the chapters are not laid out at all, so the page is one screen and has nothing to scroll.
+// It always begins there: without this line a reload would jump back down the page as soon as the envelope opened.
 history.scrollRestoration = 'manual';
-scrollTo(0, 0);
-beyondGate.forEach((el) => { el.inert = true; });
 
 const petals = createPetals($('#petals'), { reduced });
 const music = createMusic($('#music'), $('#musicToggle'));
@@ -62,8 +59,8 @@ setupEnvelope({
   reduced, petals,
   onStart: music.play,
   onOpened() {
-    beyondGate.forEach((el) => { el.inert = false; });
-    document.body.classList.remove('is-locked');
+    document.body.classList.remove('is-closed');
+    stack.layout();
     $('#dots').classList.add('show');
     tour.start();
   },

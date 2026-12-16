@@ -1,8 +1,8 @@
 // Everything that floats, on one transparent canvas:
-//  - petals fall slowly in the chapters marked data-petals, turning over as they go
+//  - petals fall slowly around the envelope (the chapter marked data-petals), turning over as they go
 //  - bursts of petals and gold flecks answer the guest (seal, card, taps, thank-you)
-// Each shape is painted once and then only stamped. When there is nothing to draw the loop stops completely, so scrolling
-// the page costs nothing here.
+// Each shape is painted once and then only stamped. When there is nothing to draw the loop stops and the canvas is
+// taken out of the picture, so it costs the other chapters nothing.
 
 const MAX_FLECKS = 200;
 const TAU = Math.PI * 2;
@@ -95,10 +95,12 @@ export function createPetals(canvas, { reduced }) {
     }
 
     raf = fade > 0 || fadeTo > 0 || flecks.length ? requestAnimationFrame(frame) : 0;
+    if (!raf) canvas.style.visibility = 'hidden';
   }
 
   function start() {
     if (raf) return;
+    canvas.style.visibility = 'visible';
     last = performance.now();
     raf = requestAnimationFrame(frame);
   }

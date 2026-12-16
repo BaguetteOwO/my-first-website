@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="css/style.css">
 <noscript><link rel="stylesheet" href="css/noscript.css"></noscript>
 </head>
-<body class="is-locked">
+<body class="is-closed">
 
 <!-- Shared gradients and ornaments (referenced with <use>) -->
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -122,7 +122,7 @@
 
   <!-- 2. The couple -->
   <section class="chapter couple" id="couple" data-chapter="العروسان">
-    <img class="bloom couple-r" src="art/rose-tr.webp" width="282" height="336" alt="" loading="lazy"><img class="bloom couple-l" src="art/rose-bl.webp" width="290" height="351" alt="" loading="lazy">
+    <img class="bloom couple-r" src="art/rose-tr.webp" width="282" height="336" alt="" decoding="async"><img class="bloom couple-l" src="art/rose-bl.webp" width="290" height="351" alt="" decoding="async">
     <p class="kicker" data-reveal>بكل الحب ندعوكم لمشاركتنا فرحتنا</p>
     <div class="duo" data-reveal>
       <div class="locket" aria-hidden="true">
@@ -139,7 +139,7 @@
         <p class="parent"><span class="rel">كريمة المرحوم الأستاذ /</span> عصام محمد الفرنساوي</p>
       </div>
     </div>
-    <img class="sprig" data-reveal src="art/sprig.webp" width="140" height="60" alt="" loading="lazy">
+    <img class="sprig" data-reveal src="art/sprig.webp" width="140" height="60" alt="" decoding="async">
   </section>
 
   <!-- 3. Countdown -->
@@ -169,7 +169,7 @@
     <h2 class="heading" data-reveal>تفاصيل فرحتنا</h2>
     <div class="cards">
       <article class="ticket henna" data-reveal>
-        <img class="bloom" src="art/rose-tl.webp" width="300" height="338" alt="" loading="lazy">
+        <img class="bloom" src="art/rose-tl.webp" width="300" height="338" alt="" decoding="async">
         <h3>ليلة الحنة</h3>
         <time class="date" datetime="2027-01-16"><span class="dow">السبت</span><span class="day">16</span><span class="my">يناير 2027</span></time>
         <p class="place">أمام منزل العريس بأسيوط، ابنوب، الصفصافة، خلف المعهد الديني.</p>
@@ -177,7 +177,7 @@
         <div class="actions"><button class="btn ghost" type="button" data-ics="henna"><svg aria-hidden="true"><use href="#i-calendar"/></svg>أضف إلى التقويم</button></div>
       </article>
       <article class="ticket wedding" data-reveal>
-        <img class="bloom" src="art/rose-br.webp" width="272" height="356" alt="" loading="lazy">
+        <img class="bloom" src="art/rose-br.webp" width="272" height="356" alt="" decoding="async">
         <h3>ليلة الزفاف</h3>
         <time class="date" datetime="2027-01-20"><span class="dow">الأربعاء</span><span class="day">20</span><span class="my">يناير 2027</span></time>
         <p class="place">قاعة كابيتال بالاس، قاعة أوبرا، نادي السكة الحديد، مدينة نصر، القاهرة.</p>
@@ -196,7 +196,7 @@
     <p class="lead" data-reveal>ردّكم هيساعدنا نجهز كل تفصيلة عشان نفرح بيكم.</p>
 
     <div class="rsvp-card" data-reveal>
-      <div class="stamp" aria-hidden="true"><img src="art/pair.webp" width="696" height="790" alt="" loading="lazy"></div>
+      <div class="stamp" aria-hidden="true"><img src="art/pair.webp" width="696" height="790" alt="" decoding="async"></div>
       <svg class="postmark" viewBox="0 0 150 60" aria-hidden="true"><path d="M2 8q12-8 24 0t24 0 24 0 24 0 24 0 24 0M2 22q12-8 24 0t24 0 24 0 24 0 24 0 24 0M2 36q12-8 24 0t24 0 24 0 24 0 24 0 24 0M2 50q12-8 24 0t24 0 24 0 24 0 24 0 24 0" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
 
       <form class="rsvp-form" id="rsvpForm" novalidate>
@@ -271,11 +271,11 @@
   </section>
 
   <!-- 6. Closing -->
-  <section class="chapter closing" id="closing" data-chapter="الختام" data-petals>
+  <section class="chapter closing" id="closing" data-chapter="الختام">
     <div class="closing-inner" data-reveal>
       <div class="photo">
-        <span class="photo-arch"><img src="art/pair.webp" width="696" height="790" alt="" loading="lazy"></span>
-        <img class="bloom photo-l" src="art/rose-bl.webp" width="290" height="351" alt="" loading="lazy"><img class="bloom photo-r" src="art/rose-br.webp" width="272" height="356" alt="" loading="lazy">
+        <span class="photo-arch"><img src="art/pair.webp" width="696" height="790" alt="" decoding="async"></span>
+        <img class="bloom photo-l" src="art/rose-bl.webp" width="290" height="351" alt="" decoding="async"><img class="bloom photo-r" src="art/rose-br.webp" width="272" height="356" alt="" decoding="async">
       </div>
       <div class="names">
         <h2 class="name" data-write>عبدالرحمن</h2>
@@ -290,10 +290,9 @@
         <button class="btn ghost" id="topBtn" type="button"><svg aria-hidden="true"><use href="#i-up"/></svg>العودة للدعوة</button>
       </div>
     </div>
+    <footer class="foot">بكل الحب · 2027</footer>
   </section>
 </main>
-
-<footer class="foot">بكل الحب · 2027</footer>
 
 <audio id="music" preload="metadata" src="assets/song.mp3"></audio>
 <nav class="dots" id="dots" aria-label="فصول الدعوة"></nav>

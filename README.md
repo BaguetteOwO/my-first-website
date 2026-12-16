@@ -6,13 +6,13 @@ add-to-calendar, and an RSVP that lands in a private Google Sheet. Static site +
 ## Layout
 | Path | What |
 |---|---|
-| `index.html`, `404.html`, `css/`, `js/`, `fonts/` | the site (ES modules, no bundler, self-hosted open-licence fonts) |
+| `index.html`, `404.html`, `css/`, `js/`, `fonts/`, `art/` | the site (ES modules, no bundler, self-hosted open-licence fonts) |
 | `functions/api/rsvp.js` | Pages Function: validates the RSVP and forwards it to Google Sheets |
 | `functions/assets/song.mp3.js` | Pages Function: serves the song with byte ranges (iPhone needs them; also how it starts at 0:25) |
 | `google-sheets/Code.gs` | Apps Script that writes the row (deploy as a Web App) |
 | `assets/` | `song.mp3`, poster (`invitation.jpg`, `invitation-640.jpg`, `invitation-share.jpg`, original `invitation.png`) |
 | `_headers` | security headers + cache rules |
-| `scripts/build.mjs` | builds `dist/`: public files only, css/js/fonts under `/v/<content hash>/` so releases never mix in a browser cache |
+| `scripts/build.mjs` | builds `dist/`: public files only, css/js/fonts/art under `/v/<content hash>/` so releases never mix in a browser cache |
 | `tests/` | `node --test tests/` (RSVP and song functions, calendar file) |
 
 ## Commands
@@ -29,7 +29,7 @@ npx wrangler pages deploy dist --project-name <name> --branch main   # deploy
 Phone numbers reach the sheet as `201xxxxxxxxx`: Sheets drops a leading zero, and the script finds a guest's earlier reply by phone.
 
 ## Performance notes
-- Nothing runs while nothing moves: the gold dust stops once the envelope chapter is left, and a chapter slides over the last one with only one opacity changing.
+- Covered chapters are not drawn, and only the chapter being read is animated. The falling petals stop once the envelope chapter is left.
 - Motion uses transform and opacity only. No filters, no blend modes, no animated gradients.
 - Chapters measure the screen as `100svh`, so a phone hiding its address bar does not move them.
 - `prefers-reduced-motion` turns motion off entirely.
