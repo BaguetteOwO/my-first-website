@@ -1,131 +1,149 @@
-// The opening: seal cracks -> flap opens -> the card rises out of the envelope -> the envelope falls away.
-// Everything is driven by the Web Animations API so each step can be awaited and nothing relies on timeouts.
+// The opening, as one continuous motion (about 2.1 s):
+// the seal snaps -> the flap swings open -> the card is drawn out -> it comes forward while the envelope falls away.
+// Each move starts before the previous one has finished, and the card follows a single path with no stop in it.
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const PERSPECTIVE = 'perspective(1200px)';
+
+const FLAP_AT = 90;
+const FLAP = 640;
+const CARD_AT = 460;         // the card starts moving while the flap is still finishing its swing
+const RISE = 700;
+const FORWARD = 920;
 
 export function setupEnvelope(els, { reduced, dust, onStart, onOpened }) {
   const { gate, stage, flap, seal, slot, tilt, glow, openBtn } = els;
-  const layers = [...stage.querySelectorAll('.env-back, .env-front')];
-  let state = 'closed';
+  const pieces = [...stage.querySelectorAll('.env-back, .env-front'), flap];
+  let closed = true;
 
-  const pose = (ty, s) => `translate(-50%, -50%) translate(0px, ${ty}px) scale(${s})`;
+  const pose = (y, scale) => `translate(-50%, -50%) translateY(${y}px) scale(${scale})`;
+  const FINAL = pose(0, 1);
 
   function geometry() {
     const W = stage.offsetWidth, H = stage.offsetHeight;
-    const pw = slot.offsetWidth, ph = slot.offsetHeight;
-    const s0 = Math.min((W * 0.8) / pw, (H * 0.8) / ph);        // card scaled to fit inside the envelope
-    const hs = ph * s0;
+    const scale = Math.min((W * 0.8) / slot.offsetWidth, (H * 0.8) / slot.offsetHeight);   // fits inside the envelope
+    const cardH = slot.offsetHeight * scale;
     return {
-      inside: pose(H * 0.1, s0),
-      risen: pose(H * 0.1 - H / 2 - hs / 2 - 6, s0),            // card bottom clears the pocket edge
-      final: pose(0, 1),
+      inside: pose(H * 0.1, scale),
+      risen: pose(H * 0.1 - H / 2 - cardH / 2 - 6, scale * 1.04),                          // its bottom edge clears the pocket
     };
   }
 
   function placeInside() {
+    if (!closed) return;
     slot.style.transform = geometry().inside;
     slot.classList.add('ready');
   }
-  placeInside();
-  addEventListener('resize', () => { if (state === 'closed') placeInside(); });
 
-  const hold = (anim, el, prop, value) => { el.style[prop] = value; anim.cancel(); };
+  // Land the idle float softly instead of cutting it off.
+  function landStage() {
+    const from = getComputedStyle(stage).transform;
+    stage.classList.remove('idle');
+    stage.animate([{ transform: from }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+  }
 
-  async function run() {
-    const g = geometry();
-    const rect = seal.getBoundingClientRect();
-    const sx = rect.left + rect.width / 2, sy = rect.top + rect.height / 2;
+  // The halves jump apart, then drop.
+  function breakSeal() {
+    const r = seal.getBoundingClientRect();
+    dust.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 40, speed: 190, size: 9, life: 1.1, gravity: 240 });
+    seal.classList.add('broken');
     const [left, right] = seal.querySelectorAll('.half');
+    const fall = (el, side) => el.animate([
+      { transform: 'none', opacity: 1, easing: 'cubic-bezier(.1,.8,.3,1)' },
+      { transform: `translate(${side * 9}%, -3%) rotate(${side * 7}deg)`, opacity: 1, offset: 0.14, easing: 'cubic-bezier(.45,.1,.9,.6)' },
+      { transform: `translate(${side * 34}%, 260%) rotate(${side * 46}deg)`, opacity: 0 },
+    ], { duration: 560, fill: 'forwards' });
+    fall(left, -1);
+    fall(right, 1);
+  }
 
-    // 1. the seal cracks and falls
-    dust.burst(sx, sy, { count: 46, speed: 190, size: 10, life: 1.5, gravity: 140 });
-    const fall = { duration: 760, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards' };
-    left.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(-26%, 120%) rotate(-28deg)', opacity: 0 }], fall);
-    right.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(24%, 140%) rotate(30deg)', opacity: 0 }], fall);
-    seal.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 380, fill: 'forwards' });
-    await wait(260);
+  function openFlap() {
+    const timing = { duration: FLAP, delay: FLAP_AT, fill: 'both' };
+    // Symmetric easing: the flap is exactly edge-on at half time. At that moment nobody can see it, so that is when it
+    // moves behind the card and its outside is swapped for its lining.
+    flap.animate([{ transform: `${PERSPECTIVE} rotateX(0deg)` }, { transform: `${PERSPECTIVE} rotateX(180deg)` }],
+      { ...timing, easing: 'cubic-bezier(.6,0,.4,1)' });
+    const atHalf = (el, prop, before, after) => el.animate(
+      [{ [prop]: before, easing: 'step-end' }, { [prop]: after, offset: 0.5 }, { [prop]: after }], timing);
+    atHalf(flap, 'zIndex', 4, 1);
+    atHalf(flap.querySelector('.flap-out'), 'opacity', 1, 0);
+    atHalf(flap.querySelector('.flap-in'), 'opacity', 0, 1);
+  }
 
-    // 2. the flap opens (z-order swaps while it is edge-on, so it is invisible)
-    const persp = 'perspective(1200px)';
-    const half = flap.animate(
-      [{ transform: `${persp} rotateX(0deg)` }, { transform: `${persp} rotateX(90deg)` }],
-      { duration: 340, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
-    await half.finished;
-    flap.style.zIndex = '1';
-    const open = flap.animate(
-      [{ transform: `${persp} rotateX(90deg)` }, { transform: `${persp} rotateX(180deg)` }],
-      { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' });
-    half.cancel();
+  function dropEnvelope() {
+    const far = Math.round(innerHeight * 0.5);
+    pieces.forEach((el) => {
+      const base = el === flap ? ` ${PERSPECTIVE} rotateX(180deg)` : '';
+      el.animate([
+        { transform: `translateY(0px)${base}`, opacity: 1 },
+        { opacity: 1, offset: 0.35 },
+        { transform: `translateY(${far}px)${base}`, opacity: 0 },
+      ], { duration: 620, easing: 'cubic-bezier(.45,.05,.9,.6)', fill: 'forwards' });
+    });
+  }
 
-    // 3. the card slides up out of the pocket
-    await wait(260);
+  async function play() {
+    const { inside, risen } = geometry();
+    landStage();
+    breakSeal();
+    openFlap();
+    await wait(CARD_AT);
+
     slot.classList.add('out');
-    const rise = slot.animate([{ transform: g.inside }, { transform: g.risen }],
-      { duration: 1000, easing: 'cubic-bezier(.3,.8,.2,1)', fill: 'forwards' });
-    await rise.finished;
-    hold(rise, slot, 'transform', g.risen);
-    slot.style.zIndex = '6';
-    hold(open, flap, 'transform', `${persp} rotateX(180deg)`);
+    const card = slot.animate([
+      { transform: inside, easing: 'cubic-bezier(.45,0,.6,.9)' },
+      { transform: risen, offset: RISE / (RISE + FORWARD), easing: 'cubic-bezier(.36,.06,.2,1)' },
+      { transform: FINAL },
+    ], { duration: RISE + FORWARD, fill: 'forwards' });
+    await wait(RISE);
 
-    // 4. the card comes forward, the envelope drops away and disappears
-    dust.burst(innerWidth / 2, innerHeight / 2, { count: 70, speed: 150, size: 9, life: 1.8, gravity: 30, ring: Math.min(innerWidth, 440) * 0.42 });
-    const settle = slot.animate([{ transform: g.risen }, { transform: g.final }],
-      { duration: 1300, easing: 'cubic-bezier(.16,.75,.22,1)', fill: 'forwards' });
-    const drop = { duration: 1000, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' };
-    const away = [...layers, flap, seal].map((el) =>
-      el.animate([{ transform: el === flap ? `${persp} rotateX(180deg)` : 'none', opacity: 1 },
-        { transform: `${el === flap ? `${persp} rotateX(180deg) ` : ''}translateY(110px) scale(.94)`, opacity: 0 }], drop));
-    glow.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1500, fill: 'forwards' });
-    await settle.finished;
-    hold(settle, slot, 'transform', g.final);
-    away.forEach((a) => a.finished.then(() => { a.effect.target.style.display = 'none'; a.cancel(); }));
-    await Promise.all(away.map((a) => a.finished.catch(() => {})));
+    slot.style.zIndex = '6';                       // clear of the pocket: from here the card is in front
+    dropEnvelope();
+    glow.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FORWARD, fill: 'forwards' });
+    await wait(FORWARD * 0.45);
+    dust.burst(innerWidth / 2, innerHeight / 2, { count: 60, speed: 130, size: 8, life: 1.5, gravity: 40, ring: slot.offsetWidth / 2 });
+    await card.finished;
+    slot.style.transform = FINAL;
+    card.cancel();
   }
 
   async function open() {
-    if (state !== 'closed') return;
-    state = 'opening';
+    if (!closed) return;
+    closed = false;
     gate.classList.add('is-opening');
-    onStart();                                   // music must start inside the click gesture
+    onStart();                                      // inside the tap, so the browser allows sound
     if (reduced) {
-      slot.style.transform = geometry().final;
-      slot.style.zIndex = '6';
+      stage.classList.remove('idle');
       slot.classList.add('out');
-      [...layers, flap, seal].forEach((el) => { el.style.display = 'none'; });
+      slot.style.transform = FINAL;
     } else {
-      await run();
+      await play();
     }
-    state = 'open';
-    gate.classList.remove('is-opening');
-    gate.classList.add('is-open');
-    stage.getAnimations().forEach((a) => a.pause());   // stop the idle float: no needless frames once the card is shown
+    [...pieces, seal].forEach((el) => { el.style.display = 'none'; });
+    gate.classList.replace('is-opening', 'is-open');
     enableTilt();
     onOpened();
   }
 
-  // Soft 3D tilt + light sheen on the finished card (fine pointers only).
+  // A soft 3D tilt and a moving light on the finished card, for a mouse only.
   function enableTilt() {
     if (reduced || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, visible = true;
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(gate);
-    const loop = () => {
-      cx += (tx - cx) * 0.1; cy += (ty - cy) * 0.1;
-      tilt.style.setProperty('--ry', `${(cx * 9).toFixed(2)}deg`);
-      tilt.style.setProperty('--rx', `${(-cy * 7).toFixed(2)}deg`);
-      tilt.style.setProperty('--sx', `${(50 + cx * 40).toFixed(1)}%`);
-      tilt.style.setProperty('--sy', `${(28 + cy * 30).toFixed(1)}%`);
-      tilt.style.setProperty('--so', Math.min(1, Math.hypot(cx, cy) * 1.6 + 0.25).toFixed(2));
-      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002 ? requestAnimationFrame(loop) : 0;
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    const step = () => {
+      cx += (tx - cx) * 0.12;
+      cy += (ty - cy) * 0.12;
+      tilt.style.transform = `perspective(900px) rotateX(${(-cy * 6).toFixed(2)}deg) rotateY(${(cx * 8).toFixed(2)}deg)`;
+      tilt.style.setProperty('--sx', `${(cx * 30).toFixed(1)}%`);
+      tilt.style.setProperty('--sy', `${(cy * 30).toFixed(1)}%`);
+      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002 ? requestAnimationFrame(step) : 0;
     };
-    addEventListener('pointermove', (e) => {
-      if (!visible) return;
-      const r = slot.getBoundingClientRect();
-      tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
-      ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)));
-      if (!raf) raf = requestAnimationFrame(loop);
-    }, { passive: true });
+    const aim = (x, y) => { tx = x; ty = y; if (!raf) raf = requestAnimationFrame(step); };
+    gate.addEventListener('pointermove', (e) => aim((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1), { passive: true });
+    gate.addEventListener('pointerleave', () => aim(0, 0));
   }
 
+  placeInside();
+  addEventListener('resize', placeInside);
   openBtn.addEventListener('click', open);
   stage.classList.add('idle');
 }

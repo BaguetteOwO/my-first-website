@@ -2,7 +2,6 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="js/boot.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12070a">
 <meta name="color-scheme" content="dark">
@@ -18,11 +17,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>الفرح المنتظر | عبدالرحمن &amp; أمنية</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/aref-ruqaa-400-arabic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/amiri-400-arabic.woff2" crossorigin>
 <link rel="preload" as="image" href="assets/invitation.jpg" imagesrcset="assets/invitation-640.jpg 640w, assets/invitation.jpg 1024w" imagesizes="(max-width: 900px) 80vw, 420px" fetchpriority="high">
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
-<noscript><link rel="stylesheet" href="css/noscript.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap"></noscript>
+<noscript><link rel="stylesheet" href="css/noscript.css"></noscript>
 </head>
 <body class="is-locked">
 
@@ -37,9 +37,7 @@
     <linearGradient id="g-foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a7437"/><stop offset=".5" stop-color="#f0d99b"/><stop offset="1" stop-color="#a98240"/></linearGradient>
     <linearGradient id="g-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#4b3318" stop-opacity=".28"/></linearGradient>
     <radialGradient id="g-wax" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#b9505f"/><stop offset=".45" stop-color="#7d2736"/><stop offset="1" stop-color="#3a0f18"/></radialGradient>
-    <clipPath id="c-pocket"><path d="M0 0L214 154L0 280ZM400 0L186 154L400 280ZM0 280L200 146L400 280Z"/></clipPath>
     <pattern id="p-lattice" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H14M0 0V14" stroke="#d9b872" stroke-opacity=".16" stroke-width=".6" fill="none"/></pattern>
-    <filter id="f-paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .2  0 0 0 .5 0"/></filter>
 
     <symbol id="i-divider" viewBox="0 0 240 20">
       <path d="M4 10H92M148 10H236" stroke="currentColor" stroke-width="1" stroke-linecap="round" fill="none" opacity=".75"/>
@@ -108,13 +106,12 @@
         <path d="M0 0L214 154L0 280Z" fill="url(#g-paper-a)"/>
         <path d="M400 0L186 154L400 280Z" fill="url(#g-paper-b)"/>
         <path d="M0 0L214 154L0 280M400 0L186 154L400 280M0 280L200 146L400 280" fill="none" stroke="#8a6a3a" stroke-opacity=".32" stroke-width="1" stroke-linejoin="round"/>
-        <rect width="400" height="280" filter="url(#f-paper)" opacity=".5" clip-path="url(#c-pocket)"/>
         <path d="M9 271L200 150L391 271" fill="none" stroke="url(#g-foil)" stroke-width=".9" opacity=".7"/>
         <text x="200" y="244" text-anchor="middle" font-family="'Aref Ruqaa',serif" font-size="25" fill="#6a1b29" fill-opacity=".9">دعوة خاصة</text>
       </svg>
 
       <div class="flap" id="flap" aria-hidden="true">
-        <svg class="face flap-out" viewBox="0 0 400 280"><path d="M0 0H400L200 172Z" fill="url(#g-flap)"/><path d="M0 0H400L200 172Z" fill="none" stroke="#8a6a3a" stroke-opacity=".4"/><path d="M14 4H386L200 160Z" fill="none" stroke="url(#g-foil)" stroke-width="1" opacity=".75"/></svg>
+        <svg class="face flap-out" viewBox="0 0 400 280"><path d="M2 0H398L200 181Z" fill="#2c1608" fill-opacity=".12"/><path d="M1 0H399L200 177Z" fill="#2c1608" fill-opacity=".2"/><path d="M0 0H400L200 172Z" fill="url(#g-flap)"/><path d="M0 0H400L200 172Z" fill="none" stroke="#8a6a3a" stroke-opacity=".4"/><path d="M14 4H386L200 160Z" fill="none" stroke="url(#g-foil)" stroke-width="1" opacity=".75"/></svg>
         <svg class="face flap-in" viewBox="0 0 400 280"><path d="M0 0H400L200 172Z" fill="url(#g-liner)"/><path d="M0 0H400L200 172Z" fill="url(#p-lattice)"/><path d="M14 4H386L200 160Z" fill="none" stroke="url(#g-foil)" stroke-width="1" opacity=".6"/></svg>
       </div>
 
@@ -210,12 +207,12 @@
       <form class="rsvp-form" id="rsvpForm" novalidate>
         <div class="field" data-field="name">
           <label for="f-name">الاسم بالكامل</label>
-          <input id="f-name" name="name" autocomplete="name" required maxlength="100" placeholder="اكتب اسمك بالكامل">
+          <input id="f-name" name="name" autocomplete="name" required maxlength="100" placeholder="اكتب اسمك بالكامل" aria-describedby="e-name">
           <p class="err" id="e-name" role="alert"></p>
         </div>
         <div class="field" data-field="phone">
           <label for="f-phone">رقم الموبايل</label>
-          <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required maxlength="20" placeholder="01xxxxxxxxx">
+          <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required maxlength="20" placeholder="01xxxxxxxxx" aria-describedby="e-phone">
           <p class="err" id="e-phone" role="alert"></p>
         </div>
 
@@ -263,7 +260,7 @@
           <span class="counter" id="msgCount" aria-hidden="true">0 / 500</span>
         </div>
 
-        <div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="trap" aria-hidden="true"><input name="trap" tabindex="-1" autocomplete="off"></div>
 
         <button class="btn solid submit" id="submitBtn" type="submit">إرسال تأكيد الحضور</button>
         <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
@@ -304,10 +301,12 @@
 
 <footer class="foot">بكل الحب · 2027</footer>
 
-<audio id="music" preload="none" src="assets/song.mp3"></audio>
+<audio id="music" preload="metadata" src="assets/song.mp3"></audio>
 <nav class="dots" id="dots" aria-label="فصول الدعوة"></nav>
 <button class="music-toggle" id="musicToggle" type="button" aria-pressed="false" aria-label="تشغيل أو إيقاف الموسيقى"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
 <button class="auto-toggle" id="autoToggle" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-pause"/></svg><span>إيقاف العرض</span></button>
+
+<div class="toast" id="toast" role="status"></div>
 
 <script type="module" src="js/app.js"></script>
 </body>

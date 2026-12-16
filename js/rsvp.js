@@ -19,7 +19,7 @@ const THANKS = {
 };
 const MIN_GUESTS = 1, MAX_GUESTS = 10;
 
-export function setupRsvp(root, { onSuccess } = {}) {
+export function setupRsvp(root, { onSwap, onSuccess }) {
   const form = root.querySelector('#rsvpForm');
   const thanks = root.querySelector('#thanks');
   const thanksText = root.querySelector('#thanksText');
@@ -32,9 +32,9 @@ export function setupRsvp(root, { onSuccess } = {}) {
   const setError = (el, text) => {
     const box = el.closest('.field, .event');
     box.classList.toggle('invalid', !!text);
-    box.querySelector('.err').textContent = text || '';
+    box.querySelector('.err').textContent = text;
+    if (el.matches('input')) el.setAttribute('aria-invalid', String(!!text));
   };
-  const clearErrors = () => form.querySelectorAll('.invalid').forEach((b) => { b.classList.remove('invalid'); b.querySelector('.err').textContent = ''; });
   const setStatus = (text, bad = false) => { status.textContent = text; status.classList.toggle('bad', bad); };
 
   // Live: Arabic digits typed on an Arabic keyboard become 0-9 immediately.
@@ -89,18 +89,16 @@ export function setupRsvp(root, { onSuccess } = {}) {
   }
 
   function validate(data) {
-    clearErrors();
     const problems = [];
     if (data.name.length < 2) problems.push([form.elements.name, MSG.incomplete]);
     if (!data.phone) problems.push([form.elements.phone, form.elements.phone.value.trim() ? MSG.badPhone : MSG.incomplete]);
     if (!data.henna) problems.push([form.querySelector('[data-event="henna"]'), MSG.chooseAttendance]);
     if (!data.wedding) problems.push([form.querySelector('[data-event="wedding"]'), MSG.chooseAttendance]);
     problems.forEach(([el, text]) => setError(el, text));
-    if (problems.length) {
-      const first = problems[0][0];
-      (first.matches('fieldset') ? first.querySelector('input') : first).focus({ preventScroll: false });
-    }
-    return problems.length === 0;
+    if (!problems.length) return true;
+    const [first] = problems[0];
+    (first.matches('fieldset') ? first.querySelector('input') : first).focus();
+    return false;
   }
 
   function thanksFor(data) {
@@ -110,7 +108,7 @@ export function setupRsvp(root, { onSuccess } = {}) {
 
   async function send(data) {
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 15000);
+    const timer = setTimeout(() => ctl.abort(), 25000);
     try {
       const res = await fetch('/api/rsvp', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: ctl.signal,
@@ -132,7 +130,7 @@ export function setupRsvp(root, { onSuccess } = {}) {
     const data = collect();
     if (!validate(data)) { setStatus(''); return; }
     // The honeypot travels along; the server drops bot submissions silently.
-    if (form.elements.website.value) data.website = form.elements.website.value;
+    if (form.elements.trap.value) data.trap = form.elements.trap.value;
 
     submitBtn.disabled = true;
     submitBtn.textContent = MSG.sending;
@@ -143,8 +141,9 @@ export function setupRsvp(root, { onSuccess } = {}) {
       thanksText.insertAdjacentHTML('beforeend', '<svg class="inline-heart" aria-hidden="true"><use href="#i-heart"/></svg>');
       form.hidden = true;
       thanks.hidden = false;
+      onSwap();
       thanksText.focus({ preventScroll: true });
-      onSuccess?.(thanksText);
+      onSuccess(thanksText);
     } catch (err) {
       setStatus(err.message || MSG.failed, true);
     } finally {
@@ -157,6 +156,7 @@ export function setupRsvp(root, { onSuccess } = {}) {
     thanks.hidden = true;
     form.hidden = false;
     setStatus('');
-    form.elements.name.focus();
+    onSwap();
+    form.elements.name.focus({ preventScroll: true });
   });
 }

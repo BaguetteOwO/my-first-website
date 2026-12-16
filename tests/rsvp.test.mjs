@@ -44,7 +44,7 @@ test('forwards a valid RSVP to Apps Script with the exact contract keys', async 
   assert.equal(calls[0].url, ENDPOINT);
   assert.equal(calls[0].init.method, 'POST');
   assert.deepEqual(calls[0].body, {
-    name: 'Mona Ali', phone: '01012345678',
+    name: 'Mona Ali', phone: '201012345678',
     henna: 'yes', hennaGuests: '3', wedding: 'yes', weddingGuests: '2', message: 'مبروك',
   });
 });
@@ -83,12 +83,12 @@ test('rejects invalid choices and bad phone numbers', async () => {
   assert.equal(calls.length, 0);
 });
 
-test('accepts Arabic-Indic digits and every Egyptian prefix, always sends the 01xxxxxxxxx form', async () => {
+test('accepts Arabic-Indic digits and every Egyptian prefix, always sends 201xxxxxxxxx (Sheets drops a leading zero, which broke editing)', async () => {
   const forms = ['٠١٠١٢٣٤٥٦٧٨', '+20 10 1234 5678', '201012345678', '2001012345678', '010-1234-5678', '(0101) 2345678'];
   for (const [i, phone] of forms.entries()) {
     const res = await post(valid({ phone }));
     assert.equal(res.status, 200, phone);
-    assert.equal(calls[i].body.phone, '01012345678', phone);
+    assert.equal(calls[i].body.phone, '201012345678', phone);
   }
 });
 
@@ -118,7 +118,7 @@ test('does not forward unknown fields', async () => {
 });
 
 test('honeypot: bots get a fake success and nothing is stored', async () => {
-  const res = await post(valid({ website: 'http://spam.example' }));
+  const res = await post(valid({ trap: 'http://spam.example' }));
   assert.equal(res.status, 200);
   assert.equal(calls.length, 0);
 });
@@ -142,6 +142,13 @@ test('maps upstream failure to 502, network error to 500', async () => {
   assert.equal((await post(valid())).status, 502);
   stubUpstream(() => { throw new Error('network down'); });
   assert.equal((await post(valid())).status, 500);
+});
+
+test('a Google HTML page (login or script error) with status 200 is a failure, never a silent success', async () => {
+  stubUpstream(() => new Response('<!doctype html><title>Sign in</title>', { status: 200 }));
+  assert.equal((await post(valid())).status, 502);
+  stubUpstream(() => new Response('{}', { status: 200 }));
+  assert.equal((await post(valid())).status, 502);
 });
 
 test('responses are never cached', async () => {

@@ -6,26 +6,30 @@ add-to-calendar, and an RSVP that lands in a private Google Sheet. Static site +
 ## Layout
 | Path | What |
 |---|---|
-| `index.html`, `css/`, `js/` | the site (ES modules, no bundler) |
+| `index.html`, `404.html`, `css/`, `js/`, `fonts/` | the site (ES modules, no bundler, self-hosted open-licence fonts) |
 | `functions/api/rsvp.js` | Pages Function: validates the RSVP and forwards it to Google Sheets |
+| `functions/assets/song.mp3.js` | Pages Function: serves the song with byte ranges (iPhone needs them; also how it starts at 0:25) |
 | `google-sheets/Code.gs` | Apps Script that writes the row (deploy as a Web App) |
 | `assets/` | `song.mp3`, poster (`invitation.jpg`, `invitation-640.jpg`, `invitation-share.jpg`, original `invitation.png`) |
 | `_headers` | security headers + cache rules |
-| `scripts/build.mjs` | copies only public files to `dist/` and sets the social-preview address |
-| `tests/` | `node --test tests/` (RSVP function contract, calendar file) |
+| `scripts/build.mjs` | builds `dist/`: public files only, css/js/fonts under `/v/<content hash>/` so releases never mix in a browser cache |
+| `tests/` | `node --test tests/` (RSVP and song functions, calendar file) |
 
 ## Commands
 ```
-npm test                                   # 17 tests, no installs needed
+npm test                                   # no installs needed
 SITE_ORIGIN=https://<name>.pages.dev node scripts/build.mjs   # writes dist/
-npx wrangler pages deploy dist --project-name <name>          # deploy
+npx wrangler pages deploy dist --project-name <name> --branch main   # deploy
 ```
 
 ## RSVP setup (once)
 1. Google Sheets → Extensions → Apps Script → paste `google-sheets/Code.gs`, set the script property `SPREADSHEET_ID`, deploy as a Web App (execute as you, access: anyone).
-2. Cloudflare → Pages project → Settings → Variables and Secrets → add the **secret** `GOOGLE_APPS_SCRIPT_URL` (the Web App `/exec` address). Never commit it.
+2. `npx wrangler pages secret put GOOGLE_APPS_SCRIPT_URL --project-name <name>` and paste the Web App `/exec` address. Never commit it. Deploy again afterwards.
+
+Phone numbers reach the sheet as `201xxxxxxxxx`: Sheets drops a leading zero, and the script finds a guest's earlier reply by phone.
 
 ## Performance notes
-- First paint does not wait for fonts (added from `js/boot.js`) or WebGL (starts when the browser is idle).
-- Motion uses transform/opacity only; the stacked-section effect promotes a layer only while that section moves.
-- `html.fx-low` (set by `boot.js` on ≤4 cores, ≤2 GB RAM or Data Saver) turns off grain, animated gradients, the writing reveal, shadows and the float; `prefers-reduced-motion` turns motion off entirely.
+- Nothing runs while nothing moves: the gold dust stops once the envelope chapter is left, and a chapter slides over the last one with only one opacity changing.
+- Motion uses transform and opacity only. No filters, no blend modes, no animated gradients.
+- Chapters measure the screen as `100svh`, so a phone hiding its address bar does not move them.
+- `prefers-reduced-motion` turns motion off entirely.

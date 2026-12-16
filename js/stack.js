@@ -1,111 +1,101 @@
-// Stacked chapters. Every chapter is position: sticky, so the next one slides up and covers it.
-// While it is being covered, a chapter recedes (scales down, darkens). Three details make it hold up:
-//  - a chapter taller than the screen pins by its BOTTOM edge (negative `top`), so none of it is lost;
-//  - positions come from summed heights, not from getBoundingClientRect, because pinned chapters all report top = 0;
-//  - navigation uses scrollTo(top of the chapter), because scrollIntoView would not move to a chapter that is already pinned.
+// Stacked chapters. Every chapter is position: sticky, so the next one slides up and covers it while it darkens.
+//  - A chapter taller than the screen pins by its BOTTOM edge (negative `top`), so none of it is lost.
+//  - The screen height is taken as 100svh, which does not change when a phone hides its address bar. Using innerHeight
+//    would move every pinned chapter at that moment.
+//  - Positions are summed heights: a pinned chapter's own rectangle says nothing about where it starts.
 
 export function setupStack(slides, { reduced, onActive, onProgress }) {
-  const tops = new Array(slides.length).fill(0);
-  const covers = new Array(slides.length).fill(-1);
-  const shades = [];
-  const moving = new Array(slides.length).fill(false);
-  const lite = document.documentElement.classList.contains('fx-low');   // weak device: darken only, no scaling
-  let vh = innerHeight;
-  let ticking = false;
-  let activeIndex = -1;
-
-  slides.forEach((el) => {
-    el.classList.add('stack-item');
+  const shades = slides.map((el) => {
     const shade = document.createElement('i');
     shade.className = 'shade';
-    shade.setAttribute('aria-hidden', 'true');
     el.append(shade);
-    shades.push(shade);
+    return shade;
   });
+  const probe = document.createElement('div');
+  probe.className = 'svh-probe';
+  document.body.append(probe);
+
+  let vh = 0;
+  let maxScroll = 0;
+  let tops = [];
+  let heights = [];
+  let active = -1;
+  let queued = false;
 
   function layout() {
-    vh = innerHeight;
+    vh = probe.offsetHeight || innerHeight;                     // read everything first, then write
+    heights = slides.map((el) => el.offsetHeight);
+    maxScroll = document.documentElement.scrollHeight - innerHeight;
     let y = 0;
-    slides.forEach((el, i) => {
-      tops[i] = y;
-      const h = el.offsetHeight;
-      el.style.setProperty('--stick', `${Math.min(0, vh - h)}px`);
-      y += h;
-    });
+    tops = heights.map((h) => { const top = y; y += h; return top; });
+    slides.forEach((el, i) => { el.style.top = `${Math.min(0, vh - heights[i])}px`; });
     update();
   }
 
   function update() {
-    ticking = false;
+    queued = false;
     const y = scrollY;
-    slides.forEach((el, i) => {
-      const next = tops[i + 1];
-      const c = next === undefined || reduced ? 0 : Math.min(1, Math.max(0, (y + vh - next) / vh));
-      const v = Math.round(c * 1000) / 1000;
-      if (v !== covers[i]) {          // written straight onto the two elements: no inherited variable, no subtree restyle
-        covers[i] = v;
-        if (!lite) el.style.scale = v ? String(1 - v * 0.07) : '';
-        shades[i].style.opacity = v ? String(v * 0.62) : '0';
-        const live = v > 0 && v < 1;                       // promote to its own layer only while it is moving
-        if (live !== moving[i]) {
-          moving[i] = live;
-          el.style.willChange = live && !lite ? 'scale' : '';
-          shades[i].style.willChange = live ? 'opacity' : '';
-        }
-      }
+    let now = 0;
+    slides.forEach((_, i) => {
+      if (tops[i] <= y + vh * 0.45) now = i;
+      const covered = i + 1 < slides.length ? Math.min(1, Math.max(0, (y + vh - tops[i + 1]) / vh)) : 0;
+      shades[i].style.opacity = (covered * 0.6).toFixed(3);
     });
-    let idx = 0;
-    for (let i = 0; i < slides.length; i++) if (tops[i] <= y + vh * 0.45) idx = i;
-    if (idx !== activeIndex) { activeIndex = idx; onActive?.(idx); }
-    const max = document.documentElement.scrollHeight - vh;
-    onProgress?.(max > 0 ? Math.min(1, y / max) : 0);
+    if (now !== active) { active = now; onActive(now); }
+    onProgress(maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0);
   }
 
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  new ResizeObserver(layout).observe(document.body);
-  addEventListener('resize', () => requestAnimationFrame(layout));
-  document.fonts?.ready.then(layout);
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
   layout();
+  const sizes = new ResizeObserver(layout);
+  sizes.observe(document.body);
+  sizes.observe(probe);
 
-  // One scroll animator for the tour, the side dots and the buttons, so every move feels the same:
-  // eased in and out, 0.9 - 1.5 s depending on distance, and handed back instantly if the guest touches the page.
-  let anim = null;
-  function cancelScroll() {
-    if (!anim) return;
-    cancelAnimationFrame(anim.raf);
-    anim.resolve(false);
-    anim = null;
+  // One animated scroll for the tour, the side dots and the buttons. The guest can take over at any moment.
+  let move = null;
+  function stop(arrived) {
+    if (!move) return;
+    const { raf, resolve } = move;
+    move = null;
+    cancelAnimationFrame(raf);
+    resolve(arrived);
   }
-  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((evt) => addEventListener(evt, cancelScroll, { passive: true }));
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((type) => addEventListener(type, () => stop(false), { passive: true }));
 
-  function scrollTo(i) {
-    cancelScroll();
-    const target = tops[Math.max(0, Math.min(slides.length - 1, i))];
+  function scrollToY(target) {
+    stop(false);
     const from = scrollY;
-    const dist = target - from;
-    if (reduced || Math.abs(dist) < 2) {
-      window.scrollTo({ top: target, behavior: 'instant' });
+    const distance = target - from;
+    if (reduced || Math.abs(distance) < 2) {
+      window.scrollTo(0, target);
       return Promise.resolve(true);
     }
-    const duration = Math.min(1500, 900 + (Math.abs(dist) / vh) * 300);
+    const duration = Math.min(1300, 650 + (Math.abs(distance) / vh) * 350);
     return new Promise((resolve) => {
       const t0 = performance.now();
-      anim = { raf: 0, resolve };
       const step = (now) => {
-        const k = Math.min(1, (now - t0) / duration);
-        const eased = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;   // easeInOutCubic
-        window.scrollTo({ top: from + dist * eased, behavior: 'instant' });       // instant: bypasses CSS scroll-behavior
-        if (k < 1) anim.raf = requestAnimationFrame(step);
-        else { anim = null; resolve(true); }
+        const k = Math.min(1, Math.max(0, (now - t0) / duration));
+        const eased = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+        window.scrollTo(0, from + distance * eased);
+        if (k < 1) move.raf = requestAnimationFrame(step);
+        else stop(true);
       };
-      anim.raf = requestAnimationFrame(step);
+      move = { resolve, raf: requestAnimationFrame(step) };
     });
   }
 
   return {
-    get index() { return activeIndex; },
-    count: slides.length,
-    element: (i) => slides[i],
-    scrollTo,
+    get active() { return slides[active]; },
+    get moving() { return move !== null; },
+    get visibleShare() { return Math.min(1, vh / heights[active]); },   // how much of the active chapter one screen shows
+    scrollToY,
+    scrollTo: (i) => scrollToY(tops[i]),
+    jumpTo(el) { stop(false); window.scrollTo(0, tops[slides.indexOf(el)]); },
+    // Where a reader goes next: further down a chapter that is clearly taller than the screen, otherwise to the next one.
+    nextStop() {
+      const end = tops[active] + heights[active] - vh;
+      if (end - scrollY > vh * 0.2) return Math.min(end, scrollY + vh * 0.7);
+      return tops[active + 1] ?? null;
+    },
   };
 }

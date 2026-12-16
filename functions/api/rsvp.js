@@ -1,11 +1,11 @@
 // Cloudflare Pages Function: POST /api/rsvp
 // Validates the RSVP, then forwards it to the Google Apps Script web app (google-sheets/Code.gs).
-// Secret: GOOGLE_APPS_SCRIPT_URL (set in Pages > Settings > Variables and Secrets, never in code).
+// Secret: GOOGLE_APPS_SCRIPT_URL (wrangler pages secret put, never in code).
 
 import { toAsciiDigits, normalizePhone } from '../../js/phone.js';
 
 const MAX_BODY_BYTES = 8 * 1024;
-const UPSTREAM_TIMEOUT_MS = 10000;
+const UPSTREAM_TIMEOUT_MS = 20000;   // a cold Apps Script can take several seconds
 
 const MSG = {
   notConfigured: 'نموذج التأكيد جاهز، لكن ربط Google Sheets لم يكتمل بعد.',
@@ -70,7 +70,7 @@ export async function onRequestPost({ request, env }) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return json(400, { message: MSG.incomplete });
 
   // Honeypot: real guests never see or fill this field.
-  if (String(payload.website ?? '').trim()) return json(200, { ok: true });
+  if (String(payload.trap ?? '').trim()) return json(200, { ok: true });
 
   const name = cleanText(payload.name, 100);
   const henna = String(payload.henna ?? '');
@@ -83,7 +83,9 @@ export async function onRequestPost({ request, env }) {
 
   const record = {
     name,
-    phone,
+    // International form: Sheets stores 010... as a number and drops the zero, so the script would not find the guest's
+    // earlier row and an edited reply would be added twice.
+    phone: `2${phone}`,
     henna,
     hennaGuests: guests(henna, payload.hennaGuests),
     wedding,
@@ -99,14 +101,9 @@ export async function onRequestPost({ request, env }) {
       redirect: 'follow',
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
-    const raw = await upstream.text();
-    let data;
-    try {
-      data = JSON.parse(raw);
-    } catch {
-      data = { ok: upstream.ok };
-    }
-    if (!upstream.ok || data.ok === false) return json(502, { message: MSG.notSaved });
+    // Apps Script answers errors and login pages as HTML with status 200, so only an explicit { ok: true } means "saved".
+    const data = await upstream.json().catch(() => null);
+    if (!upstream.ok || data?.ok !== true) return json(502, { message: MSG.notSaved });
     return json(200, { ok: true });
   } catch {
     return json(500, { message: MSG.failed });
