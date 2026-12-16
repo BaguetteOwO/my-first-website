@@ -1,8 +1,14 @@
 // Stacked chapters. Every chapter is position: sticky, so the next one slides up and covers it while it darkens.
 //  - A chapter taller than the screen pins by its BOTTOM edge (negative `top`), so none of it is lost.
-//  - The screen height is taken as 100svh, which does not change when a phone hides its address bar. Using innerHeight
-//    would move every pinned chapter at that moment.
+//  - The screen height is taken as 100svh, which does not change when a phone hides its address bar.
 //  - Positions are summed heights: a pinned chapter's own rectangle says nothing about where it starts.
+//  - `front` is the last chapter that has reached the top of the screen, so it covers everything before it. Those covered
+//    chapters are not drawn at all (.is-under). Only the one directly beneath is drawn while the page is moving, because a
+//    quick scroll upwards uncovers it.
+
+const SHADE = 0.6;             // how dark a chapter gets while the next one covers it
+const REST_MS = 180;
+const clamp = (x) => Math.min(1, Math.max(0, x));
 
 export function setupStack(slides, { reduced, onActive, onProgress }) {
   const shades = slides.map((el) => {
@@ -19,12 +25,15 @@ export function setupStack(slides, { reduced, onActive, onProgress }) {
   let maxScroll = 0;
   let tops = [];
   let heights = [];
-  let active = -1;
+  let active = -1;             // the chapter being read
+  let front = 0;
+  let resting = true;
+  let restTimer = 0;
   let queued = false;
 
   function layout() {
     vh = probe.offsetHeight || innerHeight;                     // read everything first, then write
-    heights = slides.map((el) => el.offsetHeight);
+    heights = slides.map((el) => el.getBoundingClientRect().height);
     maxScroll = document.documentElement.scrollHeight - innerHeight;
     let y = 0;
     tops = heights.map((h) => { const top = y; y += h; return top; });
@@ -36,20 +45,36 @@ export function setupStack(slides, { reduced, onActive, onProgress }) {
     queued = false;
     const y = scrollY;
     let now = 0;
-    slides.forEach((_, i) => {
-      if (tops[i] <= y + vh * 0.45) now = i;
-      const covered = i + 1 < slides.length ? Math.min(1, Math.max(0, (y + vh - tops[i + 1]) / vh)) : 0;
-      shades[i].style.opacity = (covered * 0.6).toFixed(3);
+    front = 0;
+    tops.forEach((top, i) => {
+      if (top <= y + 1) front = i;
+      if (top <= y + vh * 0.45) now = i;
+    });
+    const covered = front + 1 < slides.length ? clamp((y + vh - tops[front + 1]) / vh) : 0;
+    slides.forEach((el, i) => {
+      el.classList.toggle('is-under', i < front && (resting || i < front - 1));
+      el.classList.toggle('is-live', i === now);
+      shades[i].style.opacity = i < front ? SHADE : i === front ? (covered * SHADE).toFixed(3) : 0;
     });
     if (now !== active) { active = now; onActive(now); }
-    onProgress(maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0);
+    onProgress(maxScroll > 0 ? clamp(y / maxScroll) : 0);
   }
 
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-  layout();
-  const sizes = new ResizeObserver(layout);
-  sizes.observe(document.body);
-  sizes.observe(probe);
+  addEventListener('scroll', () => {
+    resting = false;
+    clearTimeout(restTimer);
+    restTimer = setTimeout(() => { resting = true; update(); }, REST_MS);
+    if (!queued) { queued = true; requestAnimationFrame(update); }
+  }, { passive: true });
+
+  // Tabbing back into a covered chapter: the browser thinks a pinned element is already in view, so bring it out ourselves.
+  addEventListener('focusin', (e) => {
+    const i = slides.findIndex((el) => el.contains(e.target));
+    if (i < 0 || i >= front) return;
+    const inside = e.target.getBoundingClientRect().top - slides[i].getBoundingClientRect().top;
+    stop(false);
+    window.scrollTo(0, tops[i] + Math.min(Math.max(0, heights[i] - vh), Math.max(0, inside - vh * 0.3)));
+  });
 
   // One animated scroll for the tour, the side dots and the buttons. The guest can take over at any moment.
   let move = null;
@@ -74,7 +99,7 @@ export function setupStack(slides, { reduced, onActive, onProgress }) {
     return new Promise((resolve) => {
       const t0 = performance.now();
       const step = (now) => {
-        const k = Math.min(1, Math.max(0, (now - t0) / duration));
+        const k = clamp((now - t0) / duration);
         const eased = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
         window.scrollTo(0, from + distance * eased);
         if (k < 1) move.raf = requestAnimationFrame(step);
@@ -84,7 +109,13 @@ export function setupStack(slides, { reduced, onActive, onProgress }) {
     });
   }
 
+  layout();
+  const sizes = new ResizeObserver(layout);
+  sizes.observe(document.body);
+  sizes.observe(probe);
+
   return {
+    layout,
     get active() { return slides[active]; },
     get moving() { return move !== null; },
     get visibleShare() { return Math.min(1, vh / heights[active]); },   // how much of the active chapter one screen shows

@@ -2,7 +2,7 @@
 //  - motes drift around the envelope, and fade out once the guest leaves that chapter
 //  - sparks are short bursts (seal, card, taps, thank-you)
 // Every dot is the same small picture drawn at different sizes. When there is nothing to draw the loop stops
-// completely, so scrolling the page costs nothing here.
+// and the canvas is taken out of the picture, so scrolling the page costs nothing here.
 
 const MAX_SPARKS = 220;
 const TAU = Math.PI * 2;
@@ -66,10 +66,12 @@ export function createDust(canvas, { reduced }) {
     }
 
     raf = fade > 0 || fadeTo > 0 || sparks.length ? requestAnimationFrame(frame) : 0;
+    if (!raf) canvas.style.visibility = 'hidden';
   }
 
   function start() {
     if (raf) return;
+    canvas.style.visibility = 'visible';
     last = performance.now();
     raf = requestAnimationFrame(frame);
   }
