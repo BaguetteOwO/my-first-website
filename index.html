@@ -100,9 +100,16 @@ function startSlideshow(){if(reducedMotion){autoToggle.hidden=true;return}slideI
 function setAutoPlaying(value){autoPlaying=value;autoToggle.textContent=value?'Ⅱ إيقاف العرض':'▶ تشغيل العرض';autoToggle.setAttribute('aria-pressed',String(value));if(value){syncSlideIndex();scheduleNext()}else clearTimeout(slideTimer)}
 autoToggle.addEventListener('click',()=>setAutoPlaying(!autoPlaying));
 rsvpForm.addEventListener('focusin',()=>setAutoPlaying(false));
-function manualNavigation(){if(!opening.classList.contains('opened'))return;clearTimeout(slideTimer);setTimeout(()=>{if(!isAutoMoving){syncSlideIndex();scheduleNext()}},180)}
-['wheel','touchstart','keydown'].forEach(evt=>window.addEventListener(evt,manualNavigation,{passive:true}));
-window.addEventListener('scroll',()=>{if(!isAutoMoving&&opening.classList.contains('opened')){clearTimeout(slideTimer);clearTimeout(moveRelease);moveRelease=setTimeout(()=>{syncSlideIndex();scheduleNext()},180)}},{passive:true});
+/* Any visitor interaction pauses the presentation until Play is pressed again. */
+function pauseForInteraction(event){
+  if(!opening.classList.contains('opened')||!autoPlaying)return;
+  if(event.target&&event.target.closest&&event.target.closest('#autoToggle'))return;
+  setAutoPlaying(false);
+}
+['pointerdown','touchstart','wheel','keydown','click','focusin','input','change','submit'].forEach(evt=>document.addEventListener(evt,pauseForInteraction,{capture:true,passive:evt!=='submit'}));
+window.addEventListener('scroll',()=>{
+  if(opening.classList.contains('opened')&&autoPlaying&&!isAutoMoving)setAutoPlaying(false);
+},{passive:true});
 
 
 const rsvpForm=document.getElementById('rsvpForm'),formStatus=document.getElementById('formStatus');rsvpForm.addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(rsvpForm).entries());if(data.henna==='no')data.hennaGuests='0';if(data.wedding==='no')data.weddingGuests='0';const phone=data.phone.replace(/[\s()+-]/g,'');if(!/^(?:20)?01[0-25]\d{8}$/.test(phone)){formStatus.textContent='من فضلك راجع رقم الموبايل.';return}data.phone=phone;const btn=rsvpForm.querySelector('button');btn.disabled=true;btn.textContent='جاري الإرسال...';try{const response=await fetch('/api/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.message||'تعذر إرسال الرد حالياً');const both=data.henna==='yes'&&data.wedding==='yes',wedding=data.wedding==='yes';formStatus.textContent=both?'وجودكم هيكمل فرحتنا ❤️':wedding?'فرحتنا هتكمل بوجودكم ❤️':data.henna==='yes'?'مستنيينكم تحتفلوا معانا ❤️':'هنفتقد وجودكم ❤️';rsvpForm.reset()}catch(err){formStatus.textContent=err.message||'حصلت مشكلة، حاول مرة تانية.'}finally{btn.disabled=false;btn.textContent='إرسال تأكيد الحضور'}});
