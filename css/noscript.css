@@ -1,0 +1,7 @@
+/* Without JavaScript: show the poster and every chapter, nothing is locked or hidden. */
+body.is-locked { overflow: auto; }
+.env-back, .env-front, .flap, .seal, .env-hit, .hint, .glow, #dust { display: none; }
+.poster-slot { position: relative; inset: auto; transform: none; }
+.poster { opacity: 1; }
+[data-reveal], [data-write] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+.thanks[hidden] { display: none; }
