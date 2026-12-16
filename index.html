@@ -85,7 +85,7 @@ function syncSlideIndex(){
   slideIndex=best;
 }
 function scheduleNext(){clearTimeout(slideTimer);if(!autoPlaying||reducedMotion)return;slideTimer=setTimeout(advanceSlide,5000)}
-function animateSlide(slide){slide.classList.remove('cinematic-arrive');void slide.offsetWidth;slide.classList.add('cinematic-arrive');clearTimeout(moveRelease);moveRelease=setTimeout(()=>slide.classList.remove('cinematic-arrive'),1300)}
+function animateSlide(slide){slide.classList.remove('cinematic-arrive');void slide.offsetWidth;slide.classList.add('cinematic-arrive');}
 function advanceSlide(){
   if(!autoPlaying)return;
   if(slideIndex>=slides.length-1){setAutoPlaying(false);return}
@@ -93,12 +93,13 @@ function advanceSlide(){
   const target=slides[slideIndex];
   isAutoMoving=true;animateSlide(target);
   target.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'start'});
-  clearTimeout(moveRelease);moveRelease=setTimeout(()=>{isAutoMoving=false;},1400);
+  clearTimeout(moveRelease);moveRelease=setTimeout(()=>{isAutoMoving=false;target.classList.remove('cinematic-arrive');},1400);
   scheduleNext();
 }
 function startSlideshow(){if(reducedMotion){autoToggle.hidden=true;return}slideIndex=0;autoPlaying=true;autoToggle.textContent='Ⅱ إيقاف العرض';autoToggle.setAttribute('aria-pressed','true');scheduleNext()}
 function setAutoPlaying(value){autoPlaying=value;autoToggle.textContent=value?'Ⅱ إيقاف العرض':'▶ تشغيل العرض';autoToggle.setAttribute('aria-pressed',String(value));if(value){syncSlideIndex();scheduleNext()}else clearTimeout(slideTimer)}
 autoToggle.addEventListener('click',()=>setAutoPlaying(!autoPlaying));
+rsvpForm.addEventListener('focusin',()=>setAutoPlaying(false));
 function manualNavigation(){if(!opening.classList.contains('opened'))return;clearTimeout(slideTimer);setTimeout(()=>{if(!isAutoMoving){syncSlideIndex();scheduleNext()}},180)}
 ['wheel','touchstart','keydown'].forEach(evt=>window.addEventListener(evt,manualNavigation,{passive:true}));
 window.addEventListener('scroll',()=>{if(!isAutoMoving&&opening.classList.contains('opened')){clearTimeout(slideTimer);clearTimeout(moveRelease);moveRelease=setTimeout(()=>{syncSlideIndex();scheduleNext()},180)}},{passive:true});
