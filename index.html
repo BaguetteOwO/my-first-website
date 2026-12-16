@@ -109,6 +109,44 @@ body:before{
     radial-gradient(ellipse at 50% 40%,#684735 0%,#34231d 36%,#1b1311 72%,#100c0b 100%);
 }
 
+
+/* Floating illustrated scenes, one visual story for each chapter */
+.section,.closing{isolation:isolate;overflow:hidden}
+.section:after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  width:min(62vw,520px);height:min(62vw,520px);right:-7%;top:50%;
+  transform:translateY(-50%);background-repeat:no-repeat;background-position:center;background-size:contain;
+  opacity:.22;animation:sceneDrift 13s ease-in-out infinite;
+}
+.section:nth-of-type(2):after{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500' fill='none' stroke='%23d8b77a' stroke-width='2'%3E%3Cpath d='M80 440Q170 330 135 220Q120 150 205 75M135 280Q65 260 55 190Q125 190 135 280ZM150 230Q225 220 245 150Q170 145 150 230ZM180 140Q130 105 150 55Q205 75 180 140ZM95 365Q30 350 25 295Q90 300 95 365ZM205 360Q280 330 300 260Q230 260 205 360Z'/%3E%3Cpath d='M300 150c-35-45-100 5 0 80 100-75 35-125 0-80Z' stroke-width='3'/%3E%3Ccircle cx='300' cy='190' r='90' stroke-dasharray='2 12' opacity='.6'/%3E%3C/svg%3E");
+}
+.section:nth-of-type(3):after{
+  right:auto;left:-8%;width:min(58vw,480px);height:min(58vw,480px);animation-delay:-4s;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500' fill='none' stroke='%23d8b77a' stroke-width='3'%3E%3Ccircle cx='250' cy='250' r='145'/%3E%3Ccircle cx='250' cy='250' r='125' stroke-dasharray='3 13'/%3E%3Cpath d='M250 145v108l75 45M250 95v-25M250 430v-25M95 250h-25M430 250h-25M140 140l-18-18M378 378l-18-18' stroke-linecap='round'/%3E%3Cpath d='M250 205c-28-38-82 2 0 62 82-60 28-100 0-62Z' stroke-width='2'/%3E%3C/svg%3E");
+}
+.section:nth-of-type(4):after{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500' fill='none' stroke='%23d8b77a' stroke-width='2.5'%3E%3Cpath d='M250 60v55M180 115h140l-22 45v150l-48 65-48-65V160Z'/%3E%3Cpath d='M195 180h110v100H195zM180 115l70-55 70 55M205 205q45-45 90 0-45 45-90 0Z'/%3E%3Cpath d='M250 375v55M220 430h60M155 330q-55-25-65-85 65 10 65 85ZM345 330q55-25 65-85-65 10-65 85Z'/%3E%3Ccircle cx='250' cy='230' r='155' stroke-dasharray='2 14' opacity='.6'/%3E%3C/svg%3E");
+}
+.section:nth-of-type(5):after{
+  right:auto;left:-8%;width:min(56vw,470px);height:min(56vw,470px);animation-delay:-7s;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500' fill='none' stroke='%23d8b77a' stroke-width='2.5'%3E%3Crect x='100' y='145' width='300' height='210' rx='8'/%3E%3Cpath d='m105 155 145 115 145-115M105 345l105-105M395 345 290 240'/%3E%3Cpath d='M250 185c-28-38-82 2 0 62 82-60 28-100 0-62Z'/%3E%3Cpath d='M80 105q-25-35 0-70 25 35 0 70ZM420 430q-25-35 0-70 25 35 0 70Z'/%3E%3C/svg%3E");
+}
+@keyframes sceneDrift{0%,100%{translate:0 0;rotate:-3deg;scale:.98}50%{translate:0 -18px;rotate:3deg;scale:1.03}}
+.closing>div{position:relative;z-index:1}
+.closing>div:before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;left:50%;top:50%;
+  width:min(88vw,620px);aspect-ratio:1;transform:translate(-50%,-50%);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' fill='none' stroke='%23e1c18a' stroke-width='2'%3E%3Ccircle cx='300' cy='300' r='225' stroke-dasharray='2 13'/%3E%3Ccircle cx='300' cy='300' r='195' opacity='.55'/%3E%3Cpath d='M190 280q-55-75-105-25 45 10 55 60 30-15 50-35ZM410 280q55-75 105-25-45 10-55 60-30-15-50-35Z'/%3E%3Cpath d='M300 250c-50-65-145 5 0 115 145-110 50-180 0-115Z' stroke-width='3'/%3E%3Cpath d='M110 390q70-35 120 20M490 390q-70-35-120 20'/%3E%3C/svg%3E") center/contain no-repeat;
+  opacity:.18;animation:sceneDrift 16s ease-in-out infinite;
+}
+@media(max-width:650px){
+  .section:after{width:88vw;height:88vw;right:-34%;opacity:.14}
+  .section:nth-of-type(3):after,.section:nth-of-type(5):after{left:-34%;right:auto}
+  .closing>div:before{width:112vw;opacity:.13}
+}
+@media(prefers-reduced-motion:reduce){.section:after,.closing>div:before{animation:none}}
+
 </style></head>
 <body><div class="grain"></div><main class="screen">
 <section class="opening" id="opening"><div class="intro"><div class="eyebrow">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</div><div class="envelope-wrap" id="openInvite" role="button" tabindex="0" aria-label="افتح الدعوة"><div class="envelope"><div class="envelope-label">دعوة خاصة</div><div class="seal">♡</div></div></div><div class="hint" id="hint">المس الظرف لفتح الدعوة</div><img class="poster" src="/assets/invitation.png" alt="دعوة زفاف عبدالرحمن وأمنية بتاريخ 20 يناير 2027"><div class="scroll-note">↓ انزل لاكتشاف الحكاية ↓</div></div></section>
