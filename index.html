@@ -75,7 +75,7 @@ function timer(id,date){const el=document.getElementById(id),target=new Date(dat
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -5% 0px'});document.querySelectorAll('.fade').forEach(el=>observer.observe(el));
 /* Five-second cinematic section presentation. Manual navigation remains available. */
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const slides=[...document.querySelectorAll('#opening,.screen>.section')];
+const slides=[...document.querySelectorAll('#opening,.screen>.section,.screen>.closing')];
 const autoToggle=document.getElementById('autoToggle');
 let slideIndex=0,slideTimer=null,autoPlaying=true,isAutoMoving=false,moveRelease=null;
 function syncSlideIndex(){
